@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Laporan Jurnal Mengajar Bulanan 2027 — SMA Negeri 4 Manado</title>
 
+  <!-- Favicon Resmi SMA Negeri 4 Manado -->
+  <link id="schoolFavicon" rel="icon" type="image/svg+xml" href="" />
+
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -277,12 +280,14 @@
   <header class="no-print sticky top-0 z-30 bg-navy-900 text-white border-b border-navy-850 shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-center gap-3.5">
-        <!-- Official Emblem SVG -->
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 font-extrabold shadow-inner shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 3L2 8l10 5 10-5-10-5z" />
-            <path d="M6 10.5v6c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-6" />
-          </svg>
+        <!-- Official Emblem SMA Negeri 4 Manado -->
+        <div class="w-12 h-12 rounded-full bg-white p-0.5 flex items-center justify-center shadow-md ring-2 ring-amber-400/70 shrink-0 overflow-hidden">
+          <img
+            id="headerSchoolLogo"
+            src=""
+            alt="Logo SMA Negeri 4 Manado"
+            class="w-full h-full object-contain rounded-full"
+          />
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -2844,8 +2849,98 @@
       return String(str).replace(/'/g, "\\'");
     }
 
+    // Official Vector Emblem of SMA Negeri 4 Manado (Matches Uploaded Crest)
+    function getSman4ManadoLogoDataUrl() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+          <defs>
+            <path id="topArc" d="M 46,200 A 154,154 0 1,1 354,200" />
+            <path id="bottomArc" d="M 44,212 A 156,156 0 0,0 356,212" />
+            <path id="mottoArc" d="M 112,248 Q 200,224 288,248" />
+          </defs>
+
+          <!-- Outer White Circle & Black Rim -->
+          <circle cx="200" cy="200" r="194" fill="#ffffff" stroke="#111111" stroke-width="5" />
+          <!-- Inner Blue Ring -->
+          <circle cx="200" cy="200" r="142" fill="#1b2b85" stroke="#111111" stroke-width="3" />
+
+          <!-- Shield / Pentagon Base (Red Top, White Bottom) -->
+          <path d="M 200,62 L 320,132 C 328,185 316,258 286,288 C 245,305 155,305 114,288 C 84,258 72,185 80,132 Z" fill="#ffffff" stroke="#111111" stroke-width="3" />
+          <path d="M 200,62 L 320,132 C 323,152 324,172 323,190 L 77,190 C 76,172 77,152 80,132 Z" fill="#f00000" stroke="#111111" stroke-width="2.5" />
+
+          <!-- Torch Flame & Handle -->
+          <path d="M 200,72 C 184,92 176,112 186,130 C 192,138 208,138 214,130 C 224,112 216,92 200,72 Z" fill="#e11d24" stroke="#7f1d1d" stroke-width="1.5" />
+          <path d="M 200,86 C 190,100 186,114 193,126 C 197,131 203,131 207,126 C 214,114 210,100 200,86 Z" fill="#facc15" />
+          <path d="M 200,100 C 194,108 193,117 197,124 C 199,127 201,127 203,124 C 207,117 206,108 200,100 Z" fill="#fef9c3" />
+          <rect x="186" y="131" width="28" height="7" rx="2" fill="#d97706" stroke="#111111" stroke-width="1.5" />
+          <polygon points="189,138 211,138 208,162 192,162" fill="#f59e0b" stroke="#111111" stroke-width="1.5" />
+
+          <!-- Yellow Circle with Coconut Palm Tree -->
+          <circle cx="200" cy="196" r="44" fill="#fff200" stroke="#111111" stroke-width="2.5" />
+          <!-- Palm Trunk -->
+          <path d="M 197,238 Q 201,212 199,184 L 203,184 Q 205,212 203,238 Z" fill="#1f2916" />
+          <!-- Palm Fronds -->
+          <g stroke="#14532d" stroke-width="2.2" fill="none" stroke-linecap="round">
+            <path d="M 201,184 Q 178,174 166,192" />
+            <path d="M 201,184 Q 176,184 168,204" />
+            <path d="M 201,184 Q 184,166 174,174" />
+            <path d="M 201,184 Q 224,174 236,192" />
+            <path d="M 201,184 Q 226,184 234,204" />
+            <path d="M 201,184 Q 218,166 228,174" />
+            <path d="M 201,184 Q 201,164 195,160" />
+            <path d="M 201,184 Q 203,164 209,160" />
+          </g>
+          <circle cx="198" cy="187" r="2.5" fill="#7c2d12" />
+          <circle cx="203" cy="187" r="2.5" fill="#7c2d12" />
+
+          <!-- Motto Text -->
+          <text font-family="Arial Narrow, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#111111" text-anchor="middle">
+            <textPath href="#mottoArc" startOffset="50%">DISIPLIN NAFASKU PRESTASI TUJUANKU</textPath>
+          </text>
+
+          <!-- Open Book -->
+          <g fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="round">
+            <polygon points="154,255 200,261 200,287 154,281" />
+            <polygon points="246,255 200,261 200,287 246,281" />
+            <line x1="162" y1="263" x2="192" y2="266" stroke-width="1.5" />
+            <line x1="162" y1="269" x2="192" y2="272" stroke-width="1.5" />
+            <line x1="162" y1="275" x2="192" y2="278" stroke-width="1.5" />
+            <line x1="238" y1="263" x2="208" y2="266" stroke-width="1.5" />
+            <line x1="238" y1="269" x2="208" y2="272" stroke-width="1.5" />
+            <line x1="238" y1="275" x2="208" y2="278" stroke-width="1.5" />
+          </g>
+
+          <!-- Bottom Gold Coins/Emblems -->
+          <circle cx="192" cy="316" r="13" fill="#e5d352" stroke="#111111" stroke-width="1.5" />
+          <circle cx="208" cy="313" r="14" fill="#f3e675" stroke="#111111" stroke-width="1.5" />
+
+          <!-- Left & Right Blue Stars -->
+          <polygon points="48,236 52,247 64,247 54,254 58,265 48,258 38,265 42,254 32,247 44,247" fill="#1b2b85" />
+          <polygon points="352,236 356,247 368,247 358,254 362,265 352,258 342,265 346,254 336,247 348,247" fill="#1b2b85" />
+
+          <!-- Outer Circular Texts -->
+          <text font-family="Arial Narrow, Arial, sans-serif" font-size="23" font-weight="bold" fill="#111111" text-anchor="middle" letter-spacing="0.5">
+            <textPath href="#topArc" startOffset="50%">DINAS PENDIDIKAN DAERAH PROVINSI SULAWESI UTARA</textPath>
+          </text>
+          <text font-family="Arial Narrow, Arial, sans-serif" font-size="26" font-weight="bold" fill="#f00000" stroke="#111111" stroke-width="1" paint-order="stroke" text-anchor="middle" letter-spacing="1">
+            <textPath href="#bottomArc" startOffset="50%">SMA NEGERI 4 MANADO</textPath>
+          </text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function applySchoolLogoBranding() {
+      const logoUrl = getSman4ManadoLogoDataUrl();
+      const headerLogoEl = document.getElementById('headerSchoolLogo');
+      const faviconEl = document.getElementById('schoolFavicon');
+      if (headerLogoEl) headerLogoEl.src = logoUrl;
+      if (faviconEl) faviconEl.href = logoUrl;
+    }
+
     // Initialize application on DOM ready
     document.addEventListener('DOMContentLoaded', function () {
+      applySchoolLogoBranding();
       populateFirebaseInputs();
       populateIdentityInputs();
       renderMonthTabs();
