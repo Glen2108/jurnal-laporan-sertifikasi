@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Laporan Jurnal Mengajar Bulanan 2027 — SMA Negeri 4 Manado</title>
-
-  <!-- Favicon Resmi SMA Negeri 4 Manado -->
+  <title>E-Jurnal Mengajar Real-Time — SMA Negeri 4 Manado</title>
   <link id="schoolFavicon" rel="icon" type="image/svg+xml" href="" />
 
   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -13,46 +11,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS via CDN -->
+  <!-- Tailwind CSS CDN & Theme Configuration -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
             display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
           },
           colors: {
             navy: {
-              850: '#0f2342',
-              900: '#0b192f',
-              950: '#061021',
+              850: '#162d50',
+              900: '#0f2342',
+              950: '#091529',
             },
-            school: {
-              gold: '#c59b27',
-              goldLight: '#fdf7e7',
-            }
           },
           boxShadow: {
-            card: '0 1px 3px 0 rgba(15, 35, 66, 0.06), 0 1px 2px -1px rgba(15, 35, 66, 0.04)',
-            elevated: '0 10px 25px -5px rgba(15, 35, 66, 0.08), 0 8px 10px -6px rgba(15, 35, 66, 0.04)',
-          }
-        }
-      }
+            card: '0 4px 20px -2px rgba(15, 35, 66, 0.06), 0 1px 3px 0 rgba(15, 35, 66, 0.04)',
+          },
+        },
+      },
     };
   </script>
 
-  <!-- SweetAlert2 via CDN -->
+  <!-- SweetAlert2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <!-- Firebase Modular SDK (v11.6.1) for Optional Cloud Firestore Backup & Restore -->
+  <!-- Firebase Modular SDK (v11.6.1) for Real-Time Cloud Firestore Sync -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot,
+      collection,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Expose Firebase Cloud Firestore helpers to main application script
+    const COLLECTION_ROOT = 'sman4_manado_ejurnal_realtime_v1';
+
+    // Expose Firebase Cloud Firestore Real-Time helpers to main application script
     window.FirebaseCloudBridge = {
       async connectAndSignIn(firebaseConfig) {
         const appName = 'sman4-ejurnal-cloud';
@@ -60,8 +63,66 @@
         const app = existing ? getApp(appName) : initializeApp(firebaseConfig, appName);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        await signInAnonymously(auth);
+        if (!auth.currentUser) {
+          await signInAnonymously(auth);
+        }
         return { app, auth, db };
+      },
+
+      async saveSharedMeta(firebaseConfig, metaPayload) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const metaRef = doc(db, COLLECTION_ROOT, 'shared_meta');
+        await setDoc(metaRef, metaPayload, { merge: true });
+      },
+
+      async saveJournalEntry(firebaseConfig, monthKey, entryObj) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const entryRef = doc(db, COLLECTION_ROOT, `month_${monthKey}`, 'entries', entryObj.id);
+        await setDoc(entryRef, entryObj, { merge: false });
+      },
+
+      async deleteJournalEntry(firebaseConfig, monthKey, entryId) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const entryRef = doc(db, COLLECTION_ROOT, `month_${monthKey}`, 'entries', entryId);
+        await deleteDoc(entryRef);
+      },
+
+      async replaceMonthEntries(firebaseConfig, monthKey, entriesArray, existingIds = []) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const keepIds = new Set(entriesArray.map((e) => e.id));
+        for (const oldId of existingIds) {
+          if (!keepIds.has(oldId)) {
+            await deleteDoc(doc(db, COLLECTION_ROOT, `month_${monthKey}`, 'entries', oldId));
+          }
+        }
+        for (const entry of entriesArray) {
+          await setDoc(doc(db, COLLECTION_ROOT, `month_${monthKey}`, 'entries', entry.id), entry, { merge: false });
+        }
+      },
+
+      async subscribeSharedMeta(firebaseConfig, onData, onError) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const metaRef = doc(db, COLLECTION_ROOT, 'shared_meta');
+        return onSnapshot(
+          metaRef,
+          (snap) => onData(snap.exists() ? snap.data() : null),
+          (err) => { if (onError) onError(err); }
+        );
+      },
+
+      async subscribeMonthEntries(firebaseConfig, monthKey, onEntries, onError) {
+        const { db } = await this.connectAndSignIn(firebaseConfig);
+        const entriesCol = collection(db, COLLECTION_ROOT, `month_${monthKey}`, 'entries');
+        return onSnapshot(
+          entriesCol,
+          (querySnap) => {
+            const list = [];
+            querySnap.forEach((d) => list.push(d.data()));
+            list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            onEntries(list);
+          },
+          (err) => { if (onError) onError(err); }
+        );
       },
 
       async saveMonthBackup(firebaseConfig, docKey, payloadObj) {
@@ -129,152 +190,152 @@
         margin: 10mm 10mm 12mm 10mm;
       }
 
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 10pt !important;
-        line-height: 1.35 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
+  <!-- Firebase Modular SDK (v11.6.1) for Real-Time Cloud Firestore Sync & Email/Password Auth -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      onSnapshot,
+      collection,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-      .no-print {
-        display: none !important;
-      }
+    const COLLECTION_ROOT = 'sman4_manado_ejurnal_realtime_v1';
 
-      .print-only {
-        display: block !important;
-      }
+    // Expose Firebase Cloud Firestore Real-Time & Auth helpers to main application script
+    window.FirebaseCloudBridge = {
+      getFirebaseInstances(firebaseConfig) {
+        const appName = 'sman4-ejurnal-cloud';
+        const existing = getApps().find((a) => a.name === appName);
+        const app = existing ? getApp(appName) : initializeApp(firebaseConfig, appName);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        return { app, auth, db };
+      },
 
-      .print-container {
-        max-width: 100% !important;
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-        border: none !important;
-      }
+      observeAuthState(firebaseConfig, callback) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        return onAuthStateChanged(auth, (user) => {
+          callback(user);
+        });
+      },
 
-      .report-card {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        background: #ffffff !important;
-      }
+      async loginWithEmail(firebaseConfig, email, password) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        return credential.user;
+      },
 
-      .doc-header-block {
-        text-align: left !important;
-        border-bottom: none !important;
-        padding-bottom: 4px !important;
-        margin-bottom: 8px !important;
-      }
+      async logoutUser(firebaseConfig) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        await signOut(auth);
+      },
 
-      .doc-header-title {
-        font-size: 11.5pt !important;
-        font-weight: 700 !important;
-        letter-spacing: 0 !important;
-        color: #000000 !important;
-      }
+      async connectAndSignIn(firebaseConfig) {
+        const { app, auth, db } = this.getFirebaseInstances(firebaseConfig);
+        if (!auth.currentUser) {
+          throw new Error('Sesi login tidak aktif. Silakan masuk terlebih dahulu menggunakan Email & Password.');
+        }
+        return { app, auth, db };
+      },
 
-      .doc-header-sub {
-        display: none !important;
-      }
-
-      .doc-meta-box {
-        background: transparent !important;
-        border: none !important;
-        padding: 0 !important;
-        margin-bottom: 10px !important;
-        gap: 2px !important;
-        font-size: 9pt !important;
-      }
-
-      .doc-meta-box .grid-cols-12 {
-        display: flex !important;
-        align-items: baseline !important;
-        gap: 6px !important;
-      }
-
-      .doc-meta-box .col-span-5 {
-        width: 135px !important;
-        flex: 0 0 135px !important;
-        font-weight: 700 !important;
-        color: #000000 !important;
-      }
-
-      .doc-meta-box .col-span-7 {
-        flex: 1 1 auto !important;
-        font-weight: 600 !important;
-        color: #000000 !important;
-      }
-
-      .report-table th,
-      .report-table td {
-        border: 1px solid #1e293b !important;
-        padding: 5px 6px !important;
-        font-size: 8.5pt !important;
-        color: #000000 !important;
-      }
-
-      .report-table thead th {
-        background-color: #e2e8f0 !important;
-        color: #0f172a !important;
-        font-weight: 700 !important;
-      }
-
-      .report-table tbody tr {
-        background-color: #ffffff !important;
-        page-break-inside: avoid;
-        break-inside: avoid;
-      }
-
-      .doc-photo-thumb {
-        width: 78px !important;
-        height: 54px !important;
-        object-fit: cover !important;
-        border: 1px solid #475569 !important;
-      }
-
-      .signature-section {
-        page-break-inside: avoid;
-        break-inside: avoid;
-        margin-top: 10px !important;
-        padding-top: 4px !important;
-        font-size: 8.8pt !important;
-      }
-
-      .sign-place-row {
-        justify-content: flex-end !important;
-        margin-bottom: 6px !important;
-      }
-
-      .sign-top-grid {
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: flex-start !important;
-        gap: 24px !important;
-      }
-
-      .sign-top-grid > div {
-        width: 46% !important;
-      }
-
-      .sign-space {
-        height: 44px !important;
-      }
-
-      .sign-bottom-row {
-        margin-top: 12px !important;
-      }
-    }
-
-    .print-only {
-      display: none;
-    }
-  </style>
-</head>
+      async saveSharedMeta(firebaseConfig, metaPayload) {
+// ... existing code ... -->
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-900 selection:text-white">
+
+  <!-- Firebase Authentication Gate Overlay (Blocks access until authenticated via Email & Password) -->
+  <div
+    id="authGateOverlay"
+    class="no-print fixed inset-0 z-50 bg-navy-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-navy-900 text-white px-6 py-5 text-center border-b border-navy-850">
+        <div class="w-16 h-16 rounded-full bg-white p-1 mx-auto shadow-md ring-2 ring-amber-400/80 overflow-hidden mb-3">
+          <img
+            id="authModalLogo"
+            src=""
+            alt="Logo SMA Negeri 4 Manado"
+            class="w-full h-full object-contain rounded-full"
+          />
+        </div>
+        <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          Keamanan Dokumen &amp; Sinkronisasi Cloud
+        </span>
+        <h2 class="font-display text-lg sm:text-xl font-bold mt-1.5">
+          Login E-Jurnal Mengajar
+        </h2>
+        <p class="text-xs text-slate-300 mt-0.5">
+          SMA Negeri 4 Manado • Autentikasi Terdaftar
+        </p>
+      </div>
+
+      <form id="authLoginForm" onsubmit="handleAuthLoginSubmit(event)" class="p-6 space-y-4">
+        <div class="rounded-xl bg-blue-50 border border-blue-200/80 p-3 text-xs text-blue-950">
+          Masukkan <b>Email</b> dan <b>Password</b> akun guru/administrator yang terdaftar di <b>Firebase Authentication</b> untuk melindungi data jurnal Anda.
+        </div>
+
+        <div>
+          <label for="authEmailInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Email Terdaftar
+          </label>
+          <input
+            id="authEmailInput"
+            type="email"
+            required
+            autocomplete="email"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            placeholder="nama.guru@sman4manado.sch.id"
+          />
+        </div>
+
+        <div>
+          <label for="authPasswordInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <input
+              id="authPasswordInput"
+              type="password"
+              required
+              autocomplete="current-password"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-16 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onclick="toggleAuthPasswordVisibility()"
+              id="btnToggleAuthPass"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-navy-900 px-2 py-1"
+            >
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <p id="authErrorBanner" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+        <button
+          id="btnAuthLoginSubmit"
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-navy-900 hover:bg-navy-850 text-white shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Masuk ke Aplikasi Jurnal</span>
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Top Navigation & Action Bar (Hidden on Print) -->
   <header class="no-print sticky top-0 z-30 bg-navy-900 text-white border-b border-navy-850 shadow-md">
@@ -298,9 +359,9 @@
               <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
               Tersimpan Lokal
             </span>
-            <span id="cloudBadge" class="text-xs text-slate-300 flex items-center gap-1 px-2 py-0.5 rounded bg-white/10">
-              <span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span>
-              Firebase: Belum Terhubung
+            <span id="cloudBadge" class="text-xs text-sky-200 flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/30">
+              <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse inline-block"></span>
+              Menghubungkan Real-Time...
             </span>
           </div>
           <h1 id="headerMainTitle" class="font-display text-base sm:text-lg font-bold tracking-tight text-white mt-0.5">
@@ -368,6 +429,19 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
           </svg>
           Cetak / Simpan PDF
+        </button>
+
+        <button
+          id="btnLogoutUser"
+          type="button"
+          onclick="handleAuthLogout()"
+          class="hidden px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-rose-600/90 hover:bg-rose-500 text-white border border-rose-400/30 shadow-xs transition flex items-center gap-1.5"
+          title="Keluar & Kunci Aplikasi"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span id="loggedInUserLabel">Keluar</span>
         </button>
       </div>
     </div>
@@ -1029,7 +1103,7 @@
               <th rowspan="2" class="min-w-[120px]">MASALAH</th>
               <th rowspan="2" class="w-32 text-center">DOKUMENTASI PEMBELAJARAN</th>
               <th rowspan="2" class="min-w-[110px]">KET.</th>
-              <th rowspan="2" class="w-24 text-center no-print">AKSI</th>
+              <th rowspan="2" class="w-28 min-w-[112px] text-center no-print">AKSI</th>
             </tr>
             <tr>
               <th class="w-14 text-center">JUMLAH</th>
@@ -1536,1405 +1610,149 @@
     let appState = loadAppState();
     let firebaseConfigState = loadFirebaseConfig();
     let pendingPhotoData = null; // { name, size, dataUrl }
+    let unsubscribeMetaListener = null;
+    let unsubscribeEntriesListener = null;
+    let isCloudConnected = false;
+    let currentAuthenticatedUser = null;
 
-    function loadFirebaseConfig() {
-      try {
-        const raw = localStorage.getItem(FIREBASE_CONFIG_KEY);
-        if (!raw) {
-          return { ...EMBEDDED_FIREBASE_CONFIG };
-        }
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.apiKey || !parsed.projectId) {
-          return { ...EMBEDDED_FIREBASE_CONFIG };
-        }
-        return {
-          apiKey: String(parsed.apiKey).trim(),
-          authDomain: String(parsed.authDomain || EMBEDDED_FIREBASE_CONFIG.authDomain).trim(),
-          projectId: String(parsed.projectId).trim(),
-          storageBucket: String(parsed.storageBucket || EMBEDDED_FIREBASE_CONFIG.storageBucket).trim(),
-          messagingSenderId: String(parsed.messagingSenderId || EMBEDDED_FIREBASE_CONFIG.messagingSenderId).trim(),
-          appId: String(parsed.appId || EMBEDDED_FIREBASE_CONFIG.appId).trim(),
-          measurementId: String(parsed.measurementId || EMBEDDED_FIREBASE_CONFIG.measurementId).trim(),
-        };
-      } catch (err) {
-        console.error('Gagal membaca konfigurasi Firebase:', err);
-        return { ...EMBEDDED_FIREBASE_CONFIG };
-      }
-    }
-
-    function populateFirebaseInputs() {
-      const cfg = firebaseConfigState || {};
-      document.getElementById('fbApiKey').value = cfg.apiKey || '';
-      document.getElementById('fbAuthDomain').value = cfg.authDomain || '';
-      document.getElementById('fbProjectId').value = cfg.projectId || '';
-      document.getElementById('fbStorageBucket').value = cfg.storageBucket || '';
-      document.getElementById('fbMessagingSenderId').value = cfg.messagingSenderId || '';
-      document.getElementById('fbAppId').value = cfg.appId || '';
-      updateCloudBadgeStatus(Boolean(firebaseConfigState));
-    }
-
-    function updateCloudBadgeStatus(connected, labelText = null) {
-      const badge = document.getElementById('cloudBadge');
-      if (!badge) return;
-      if (connected) {
-        const text = labelText || `Firebase: ${firebaseConfigState.projectId}`;
-        badge.className = 'text-xs text-sky-200 flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/30';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 inline-block"></span> ${escapeHtml(text)}`;
+    function toggleAuthPasswordVisibility() {
+      const passInput = document.getElementById('authPasswordInput');
+      const btn = document.getElementById('btnToggleAuthPass');
+      if (!passInput || !btn) return;
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        btn.textContent = 'Sembunyi';
       } else {
-        badge.className = 'text-xs text-slate-300 flex items-center gap-1 px-2 py-0.5 rounded bg-white/10';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400 inline-block"></span> Firebase: Belum Terhubung`;
+        passInput.type = 'password';
+        btn.textContent = 'Lihat';
       }
     }
 
-    function toggleFirebasePanel() {
-      const panel = document.getElementById('firebaseCloudPanel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-      if (!panel.classList.contains('hidden')) {
-        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function mapFirebaseAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'Email atau password salah. Pastikan akun sudah dibuat di Firebase Authentication.';
       }
-    }
-
-    function saveFirebaseConfigFromForm() {
-      const apiKey = document.getElementById('fbApiKey').value.trim();
-      const authDomain = document.getElementById('fbAuthDomain').value.trim();
-      const projectId = document.getElementById('fbProjectId').value.trim();
-      const storageBucket = document.getElementById('fbStorageBucket').value.trim();
-      const messagingSenderId = document.getElementById('fbMessagingSenderId').value.trim();
-      const appId = document.getElementById('fbAppId').value.trim();
-
-      if (!apiKey || !projectId || !appId) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Konfigurasi Firebase Belum Lengkap',
-          text: 'Minimal isi apiKey, projectId, dan appId dari konsol proyek Firebase Anda.',
-          confirmButtonColor: '#0f2342',
-        });
-        return;
+      if (code === 'auth/invalid-email') {
+        return 'Format alamat email tidak valid.';
       }
-
-      firebaseConfigState = {
-        apiKey,
-        authDomain: authDomain || `${projectId}.firebaseapp.com`,
-        projectId,
-        storageBucket: storageBucket || `${projectId}.firebasestorage.app`,
-        messagingSenderId,
-        appId,
-      };
-
-      try {
-        localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(firebaseConfigState));
-        updateCloudBadgeStatus(true);
-        Swal.fire({
-          icon: 'success',
-          title: 'Konfigurasi Firebase Tersimpan',
-          text: `Proyek "${projectId}" siap digunakan untuk backup dan restore data.`,
-          timer: 1800,
-          showConfirmButton: false,
-        });
-      } catch (err) {
-        console.error('Gagal menyimpan konfigurasi Firebase:', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Menyimpan Konfigurasi',
-          text: 'Tidak dapat menyimpan konfigurasi Firebase ke penyimpanan lokal browser.',
-          confirmButtonColor: '#0f2342',
-        });
+      if (code === 'auth/too-many-requests') {
+        return 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa saat lalu coba lagi.';
       }
-    }
-
-    function clearFirebaseConfig() {
-      Swal.fire({
-        icon: 'question',
-        title: 'Kembalikan Konfigurasi Firebase Bawaan?',
-        text: 'Konfigurasi akan dikembalikan ke proyek bawaan jurnal-laporan-sertifikasi. Data jurnal di browser tetap aman.',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Kembalikan',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#0f2342',
-      }).then((res) => {
-        if (res.isConfirmed) {
-          firebaseConfigState = { ...EMBEDDED_FIREBASE_CONFIG };
-          localStorage.removeItem(FIREBASE_CONFIG_KEY);
-          populateFirebaseInputs();
-          Swal.fire({
-            icon: 'success',
-            title: 'Konfigurasi Bawaan Dipulihkan',
-            timer: 1400,
-            showConfirmButton: false,
-          });
-        }
-      });
-    }
-
-    function ensureFirebaseReady() {
-      if (!firebaseConfigState || !firebaseConfigState.apiKey || !firebaseConfigState.projectId) {
-        const panel = document.getElementById('firebaseCloudPanel');
-        if (panel) panel.classList.remove('hidden');
-        Swal.fire({
-          icon: 'info',
-          title: 'Konfigurasi Firebase Diperlukan',
-          text: 'Silakan lengkapi dan simpan apiKey, projectId, serta appId pada panel Firebase Cloud terlebih dahulu.',
-          confirmButtonColor: '#0f2342',
-        });
-        return false;
+      if (code === 'auth/network-request-failed') {
+        return 'Gagal terhubung ke server autentikasi. Periksa koneksi internet Anda.';
       }
-      if (!window.FirebaseCloudBridge) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Modul Firebase Belum Siap',
-          text: 'Pastikan koneksi internet aktif untuk memuat pustaka Firebase SDK, atau gunakan Backup JSON lokal.',
-          confirmButtonColor: '#0f2342',
-        });
-        return false;
+      if (code === 'auth/operation-not-allowed') {
+        return 'Provider Email/Password belum diaktifkan di konsol Firebase Authentication.';
       }
-      return true;
+      return err?.message || 'Gagal melakukan autentikasi ke Firebase.';
     }
 
-    function estimateUtf8ByteSize(obj) {
-      const jsonStr = JSON.stringify(obj);
-      return new Blob([jsonStr]).size;
-    }
-
-    function validateEntriesPhotoLimits(entries = []) {
-      for (let i = 0; i < entries.length; i += 1) {
-        const entry = entries[i];
-        const sizeBytes = Number(entry.photoSize || 0);
-        if (sizeBytes > MAX_PHOTO_BYTES) {
-          const mb = (sizeBytes / (1024 * 1024)).toFixed(2);
-          return {
-            ok: false,
-            message: `Entri #${i + 1} (${entry.activity || 'Tanpa judul'}) memiliki foto berukuran ${mb} MB yang melebihi batas maksimal 10.00 MB.`,
-          };
-        }
-      }
-      return { ok: true };
-    }
-
-    async function backupActiveMonthToCloud() {
-      if (!ensureFirebaseReady()) return;
-
-      const meta = getActiveMonthMeta();
-      const monthData = getActiveMonthData();
-      const docPayload = {
-        school: appState.identity.schoolName,
-        year: Number(appState.identity.activeYear) || 2027,
-        academicYear: appState.identity.academicYear || '2026/2027',
-        semester: appState.identity.semester || 'Semester Genap',
-        monthKey: meta.key,
-        monthLabel: meta.label,
-        identity: appState.identity,
-        data: monthData,
-        updatedAt: new Date().toISOString(),
-      };
-
-      const byteSize = estimateUtf8ByteSize(docPayload);
-      if (byteSize > FIRESTORE_SAFE_DOC_BYTES) {
-        const kb = (byteSize / 1024).toFixed(1);
-        Swal.fire({
-          icon: 'warning',
-          title: 'Ukuran Data Bulan Melebihi Batas Dokumen Cloud',
-          html: `Total ukuran paket data <b>${escapeHtml(meta.label)}</b> adalah <b>${kb} KB</b> (batas aman dokumen tunggal Cloud Firestore ~950 KB karena foto disimpan dalam format teks).<br/><br/>Gunakan <b>Backup JSON</b> untuk mengarsipkan seluruh foto beresolusi besar secara penuh, atau kurangi resolusi foto sebelum backup cloud.`,
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      try {
-        Swal.fire({
-          title: 'Mengunggah ke Firebase...',
-          text: `Menyimpan backup ${meta.label} ke Cloud Firestore.`,
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading(),
-        });
-
-        await window.FirebaseCloudBridge.saveMonthBackup(
-          firebaseConfigState,
-          `month_${meta.key}`,
-          docPayload
-        );
-
-        updateCloudBadgeStatus(true, `Cloud OK: ${meta.label}`);
-        Swal.fire({
-          icon: 'success',
-          title: 'Backup Bulanan Berhasil',
-          text: `Data jurnal ${meta.label} telah berhasil dicadangkan ke Firebase Cloud Firestore.`,
-          confirmButtonColor: '#0f2342',
-        });
-      } catch (err) {
-        console.error('Error backup bulan ke Firebase:', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Backup ke Firebase',
-          text: err?.message || 'Periksa konfigurasi proyek dan aturan akses Firestore Anda.',
-          confirmButtonColor: '#0f2342',
-        });
-      }
-    }
-
-    async function restoreActiveMonthFromCloud() {
-      if (!ensureFirebaseReady()) return;
-
-      const meta = getActiveMonthMeta();
-
-      const confirmRes = await Swal.fire({
-        icon: 'question',
-        title: `Restore Data ${meta.label}?`,
-        text: `Data jurnal dan pengesahan ${meta.label} pada aplikasi saat ini akan ditimpa dengan data terbaru dari Firebase Cloud.`,
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Restore',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#0f2342',
-      });
-
-      if (!confirmRes.isConfirmed) return;
-
-      try {
-        Swal.fire({
-          title: 'Mengunduh dari Firebase...',
-          text: `Memulihkan data ${meta.label} dari Cloud Firestore.`,
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading(),
-        });
-
-        const cloudDoc = await window.FirebaseCloudBridge.loadMonthBackup(
-          firebaseConfigState,
-          `month_${meta.key}`
-        );
-
-        if (!cloudDoc || !cloudDoc.data) {
-          Swal.fire({
-            icon: 'info',
-            title: 'Data Backup Tidak Ditemukan',
-            text: `Belum ada data tersimpan di Cloud Firestore untuk ${meta.label}.`,
-            confirmButtonColor: '#0f2342',
-          });
-          return;
-        }
-
-        if (cloudDoc.identity) {
-          appState.identity = { ...appState.identity, ...cloudDoc.identity };
-          populateIdentityInputs();
-        }
-
-        appState.months[meta.key] = {
-          entries: Array.isArray(cloudDoc.data.entries) ? cloudDoc.data.entries : [],
-          signoff: {
-            place: cloudDoc.data.signoff?.place || 'Manado',
-            date: cloudDoc.data.signoff?.date || meta.defaultSignDate,
-            principalName: cloudDoc.data.signoff?.principalName || DEFAULT_SIGNATORIES.principalName,
-            principalNip: cloudDoc.data.signoff?.principalNip || DEFAULT_SIGNATORIES.principalNip,
-            supervisorName: cloudDoc.data.signoff?.supervisorName || DEFAULT_SIGNATORIES.supervisorName,
-            supervisorNip: cloudDoc.data.signoff?.supervisorNip || DEFAULT_SIGNATORIES.supervisorNip,
-            teacherName: cloudDoc.data.signoff?.teacherName || appState.identity.teacherName,
-            teacherNip: cloudDoc.data.signoff?.teacherNip || appState.identity.teacherNip,
-          },
-        };
-
-        persistAppState();
-        renderMonthTabs();
-        loadMonthIntoView();
-        updateCloudBadgeStatus(true, `Restored: ${meta.label}`);
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Restore Bulanan Berhasil',
-          text: `Data ${meta.label} berhasil dipulihkan ke aplikasi dan penyimpanan lokal.`,
-          confirmButtonColor: '#0f2342',
-        });
-      } catch (err) {
-        console.error('Error restore bulan dari Firebase:', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Restore dari Firebase',
-          text: err?.message || 'Terjadi kendala saat mengambil data dari Cloud Firestore.',
-          confirmButtonColor: '#0f2342',
-        });
-      }
-    }
-
-    async function backupAllSemesterToCloud() {
-      if (!ensureFirebaseReady()) return;
-
-      // Validate all months photo limits first
-      for (const m of SEMESTER_MONTHS) {
-        const mData = appState.months[m.key];
-        const check = validateEntriesPhotoLimits(mData?.entries || []);
-        if (!check.ok) {
-          Swal.fire({
-            icon: 'error',
-            title: `Batas Foto Terlampaui (${m.label})`,
-            text: check.message,
-            confirmButtonColor: '#0f2342',
-          });
-          return;
-        }
-      }
-
-      const semesterPayload = {
-        school: appState.identity.schoolName,
-        academicYear: appState.identity.academicYear || '2026/2027',
-        semester: appState.identity.semester || 'Semester Genap',
-        year: Number(appState.identity.activeYear) || 2027,
-        identity: appState.identity,
-        months: appState.months,
-        updatedAt: new Date().toISOString(),
-      };
-
-      const totalBytes = estimateUtf8ByteSize(semesterPayload);
-      if (totalBytes > FIRESTORE_SAFE_DOC_BYTES) {
-        const kb = (totalBytes / 1024).toFixed(1);
-        Swal.fire({
-          icon: 'warning',
-          title: 'Ukuran Total Semester Melebihi Batas Dokumen Cloud',
-          html: `Total ukuran seluruh semester adalah <b>${kb} KB</b> (melebihi batas aman dokumen tunggal Cloud Firestore ~950 KB).<br/><br/>Silakan gunakan <b>Backup Bulan Ini</b> per bulan atau unduh <b>Backup JSON</b> untuk arsip penuh seluruh semester.`,
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      try {
-        Swal.fire({
-          title: 'Backup Seluruh Semester...',
-          text: 'Mengunggah data Semester Genap 2027 ke Firebase Cloud Firestore.',
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading(),
-        });
-
-        await window.FirebaseCloudBridge.saveMonthBackup(
-          firebaseConfigState,
-          'semester_genap_2027',
-          semesterPayload
-        );
-
-        updateCloudBadgeStatus(true, 'Cloud OK: Semester Genap 2027');
-        Swal.fire({
-          icon: 'success',
-          title: 'Backup Semester Berhasil',
-          text: 'Seluruh data Semester Genap 2027 (Januari–Juni 2027) telah tersimpan di Firebase.',
-          confirmButtonColor: '#0f2342',
-        });
-      } catch (err) {
-        console.error('Error backup semester ke Firebase:', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Backup Semester',
-          text: err?.message || 'Tidak dapat menyimpan data semester ke Firebase.',
-          confirmButtonColor: '#0f2342',
-        });
-      }
-    }
-
-    async function restoreAllSemesterFromCloud() {
-      if (!ensureFirebaseReady()) return;
-
-      const confirmRes = await Swal.fire({
-        icon: 'question',
-        title: 'Restore Seluruh Data Semester?',
-        text: 'Seluruh data jurnal dan pengesahan pada aplikasi saat ini akan ditimpa dengan backup semester dari Firebase Cloud.',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Restore Semua',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#0f2342',
-      });
-
-      if (!confirmRes.isConfirmed) return;
-
-      try {
-        Swal.fire({
-          title: 'Mengunduh Data Semester...',
-          text: 'Memulihkan seluruh data semester dari Firebase Cloud Firestore.',
-          allowOutsideClick: false,
-          didOpen: () => Swal.showLoading(),
-        });
-
-        const semDoc = await window.FirebaseCloudBridge.loadMonthBackup(
-          firebaseConfigState,
-          'semester_genap_2027'
-        );
-
-        if (!semDoc || !semDoc.months) {
-          Swal.fire({
-            icon: 'info',
-            title: 'Backup Semester Tidak Ditemukan',
-            text: 'Belum ada data backup seluruh semester di Cloud Firestore.',
-            confirmButtonColor: '#0f2342',
-          });
-          return;
-        }
-
-        if (semDoc.identity) {
-          appState.identity = { ...appState.identity, ...semDoc.identity };
-          populateIdentityInputs();
-        }
-
-        const restoredMonths = {};
-        Object.keys(semDoc.months).forEach((k) => {
-          const mVal = semDoc.months[k] || {};
-          restoredMonths[k] = {
-            entries: Array.isArray(mVal.entries) ? mVal.entries : [],
-            signoff: {
-              place: mVal.signoff?.place || 'Manado',
-              date: mVal.signoff?.date || `${appState.identity.activeYear || 2027}-01-29`,
-              principalName: mVal.signoff?.principalName || DEFAULT_SIGNATORIES.principalName,
-              principalNip: mVal.signoff?.principalNip || DEFAULT_SIGNATORIES.principalNip,
-              supervisorName: mVal.signoff?.supervisorName || DEFAULT_SIGNATORIES.supervisorName,
-              supervisorNip: mVal.signoff?.supervisorNip || DEFAULT_SIGNATORIES.supervisorNip,
-              teacherName: mVal.signoff?.teacherName || appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
-              teacherNip: mVal.signoff?.teacherNip || appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
-            },
-          };
-        });
-
-        appState.months = restoredMonths;
-        const periodMonths = getActivePeriodMonths();
-        if (!periodMonths.some((m) => m.key === appState.activeMonthKey)) {
-          appState.activeMonthKey = periodMonths[0].key;
-        }
-        periodMonths.forEach((m) => ensureMonthSlotExists(m.key));
-
-        persistAppState();
-        renderMonthTabs();
-        loadMonthIntoView();
-        updateCloudBadgeStatus(true, 'Restored: Semester');
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Restore Semester Berhasil',
-          text: 'Seluruh data jurnal dan pengesahan semester berhasil dipulihkan.',
-          confirmButtonColor: '#0f2342',
-        });
-      } catch (err) {
-        console.error('Error restore semester dari Firebase:', err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Restore Semester',
-          text: err?.message || 'Terjadi kendala saat memulihkan data semester dari Firebase.',
-          confirmButtonColor: '#0f2342',
-        });
-      }
-    }
-
-    function ensureMonthSlotExists(monthKey) {
-      const periodMonths = getActivePeriodMonths();
-      const meta = periodMonths.find((m) => m.key === monthKey) || periodMonths[0];
-      if (!appState.months[meta.key]) {
-        appState.months[meta.key] = {
-          entries: [],
-          signoff: {
-            place: 'Manado',
-            date: meta.defaultSignDate,
-            principalName: DEFAULT_SIGNATORIES.principalName,
-            principalNip: DEFAULT_SIGNATORIES.principalNip,
-            supervisorName: DEFAULT_SIGNATORIES.supervisorName,
-            supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
-            teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
-            teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
-          },
-        };
-      }
-      return appState.months[meta.key];
-    }
-
-    function handlePeriodConfigChange() {
-      const activeYear = Math.min(2099, Math.max(2020, parseInt(document.getElementById('idActiveYear').value, 10) || 2027));
-      const academicYear = document.getElementById('idAcademicYear').value.trim() || `${activeYear - 1}/${activeYear}`;
-      const semester = document.getElementById('idSemester').value || 'Semester Genap';
-
-      appState.identity = {
-        ...appState.identity,
-        activeYear,
-        academicYear,
-        semester,
-      };
-
-      const periodMonths = getActivePeriodMonths();
-      if (!periodMonths.some((m) => m.key === appState.activeMonthKey)) {
-        appState.activeMonthKey = periodMonths[0].key;
-      }
-      periodMonths.forEach((m) => ensureMonthSlotExists(m.key));
-
-      persistAppState();
-      renderMonthTabs();
-      loadMonthIntoView();
-    }
-
-    function selectMonth(monthKey) {
-      if (appState.activeMonthKey === monthKey) return;
-      appState.activeMonthKey = monthKey;
-      ensureMonthSlotExists(monthKey);
-      persistAppState();
-      cancelEditEntry(false);
-      renderMonthTabs();
-      loadMonthIntoView();
-    }
-
-    function renderMonthTabs() {
-      const container = document.getElementById('monthTabs');
-      container.innerHTML = '';
-      const periodMonths = getActivePeriodMonths();
-
-      periodMonths.forEach((m) => {
-        const isActive = m.key === appState.activeMonthKey;
-        const count = (appState.months[m.key]?.entries || []).length;
-        const semShort = String(appState.identity.semester || 'Semester Genap').replace(/^Semester\s+/i, '');
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.onclick = () => selectMonth(m.key);
-        btn.className = isActive
-          ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-navy-900 text-white shadow-sm border border-navy-900 transition text-left'
-          : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 transition text-left';
-
-        btn.innerHTML = `
-          <div>
-            <div class="text-xs sm:text-sm font-bold">${escapeHtml(m.label.split(' ')[0])}</div>
-            <div class="text-[11px] ${isActive ? 'text-amber-300' : 'text-slate-400'}">${m.label.split(' ')[1]} • ${escapeHtml(semShort)}</div>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${
-            isActive ? 'bg-amber-400 text-navy-950' : 'bg-white text-slate-700 border border-slate-200'
-          }">${count}</span>
-        `;
-        container.appendChild(btn);
-      });
-    }
-
-    function populateIdentityInputs() {
-      document.getElementById('idSchoolName').value = appState.identity.schoolName;
-      document.getElementById('idTeacherName').value = appState.identity.teacherName;
-      document.getElementById('idTeacherNip').value = appState.identity.teacherNip;
-      document.getElementById('idSubject').value = appState.identity.subject;
-      document.getElementById('idTeacherStatus').value = appState.identity.teacherStatus;
-      document.getElementById('idActiveYear').value = appState.identity.activeYear || 2027;
-      document.getElementById('idAcademicYear').value = appState.identity.academicYear || '2026/2027';
-      document.getElementById('idSemester').value = appState.identity.semester || 'Semester Genap';
-    }
-
-    function saveIdentityInfo() {
-      const schoolName = document.getElementById('idSchoolName').value.trim();
-      const teacherName = document.getElementById('idTeacherName').value.trim();
-      const teacherNip = document.getElementById('idTeacherNip').value.trim();
-      const subject = document.getElementById('idSubject').value.trim();
-      const teacherStatus = document.getElementById('idTeacherStatus').value;
-      const activeYear = Math.min(2099, Math.max(2020, parseInt(document.getElementById('idActiveYear').value, 10) || 2027));
-      const academicYear = document.getElementById('idAcademicYear').value.trim() || `${activeYear - 1}/${activeYear}`;
-      const semester = document.getElementById('idSemester').value || 'Semester Genap';
-
-      if (!schoolName || !teacherName || !subject) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Identitas Belum Lengkap',
-          text: 'Nama Sekolah, Nama Guru, dan Mata Pelajaran wajib diisi.',
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      appState.identity = {
-        ...appState.identity,
-        schoolName,
-        teacherName,
-        teacherNip,
-        subject,
-        teacherStatus,
-        activeYear,
-        academicYear,
-        semester,
-      };
-
-      const periodMonths = getActivePeriodMonths();
-      if (!periodMonths.some((m) => m.key === appState.activeMonthKey)) {
-        appState.activeMonthKey = periodMonths[0].key;
-      }
-      periodMonths.forEach((m) => ensureMonthSlotExists(m.key));
-
-      // Sync teacher name & NIP in active month signoff if still matching previous/default
-      const monthData = getActiveMonthData();
-      if (!monthData.signoff.teacherName) {
-        monthData.signoff.teacherName = teacherName;
-        monthData.signoff.teacherNip = teacherNip;
-        document.getElementById('signTeacherName').value = teacherName;
-        document.getElementById('signTeacherNip').value = teacherNip;
-      }
-
-      persistAppState();
-      renderMonthTabs();
-      loadMonthIntoView();
-
-      Swal.fire({
-        icon: 'success',
-        title: 'Identitas & Periode Tersimpan',
-        text: `Data TA ${academicYear} (${semester}, Tahun ${activeYear}) berhasil diperbarui.`,
-        timer: 1800,
-        showConfirmButton: false,
-      });
-    }
-
-    function syncIdentityDisplay() {
-      const meta = getActiveMonthMeta();
-      const year = appState.identity.activeYear || 2027;
-      const academicYear = appState.identity.academicYear || '2026/2027';
-      const semester = appState.identity.semester || 'Semester Genap';
-
-      document.getElementById('headerPeriodBadge').textContent = `TA ${academicYear} • ${semester}`;
-      document.getElementById('headerMainTitle').textContent = `E-Jurnal Mengajar Bulanan Tahun ${year} — ${appState.identity.schoolName || 'SMA Negeri 4 Manado'}`;
-      document.getElementById('monthSectionHeading').textContent = `Periode Jurnal Bulanan — ${semester} Tahun ${year}`;
-      document.getElementById('activePeriodLabel').textContent = `${meta.label} (TA ${academicYear} ${semester})`;
-      document.getElementById('signoffMonthTitle').textContent = meta.label;
-
-      document.getElementById('repSchoolName').textContent = appState.identity.schoolName || '-';
-      document.getElementById('repTeacherName').textContent = appState.identity.teacherName || '-';
-      document.getElementById('repTeacherNip').textContent = appState.identity.teacherNip || '-';
-      document.getElementById('repSubject').textContent = appState.identity.subject || '-';
-      document.getElementById('repTeacherStatus').textContent = appState.identity.teacherStatus || '-';
-      document.getElementById('repMonthYear').textContent = meta.upper;
-    }
-
-    function loadMonthIntoView() {
-      syncIdentityDisplay();
-      const monthData = getActiveMonthData();
-
-      // Load signoff inputs
-      const s = monthData.signoff;
-      document.getElementById('signPlace').value = s.place || 'Manado';
-      document.getElementById('signDate').value = s.date || getActiveMonthMeta().defaultSignDate;
-      document.getElementById('signPrincipalName').value = s.principalName || '';
-      document.getElementById('signPrincipalNip').value = s.principalNip || '';
-      document.getElementById('signSupervisorName').value = s.supervisorName || '';
-      document.getElementById('signSupervisorNip').value = s.supervisorNip || '';
-      document.getElementById('signTeacherName').value = s.teacherName || appState.identity.teacherName || '';
-      document.getElementById('signTeacherNip').value = s.teacherNip || appState.identity.teacherNip || '';
-
-      syncSignoffPreview();
-      renderJournalTable();
-      updateStatistics();
-    }
-
-    // Student count auto helper
-    function recalculateStudentAbsence() {
-      const totalVal = document.getElementById('studentTotal').value;
-      const activeVal = document.getElementById('studentActive').value;
-      const inactiveInput = document.getElementById('studentInactive');
-
-      if (totalVal !== '' && activeVal !== '') {
-        const total = Math.max(0, parseInt(totalVal, 10) || 0);
-        const active = Math.max(0, parseInt(activeVal, 10) || 0);
-        if (active > total) {
-          inactiveInput.value = '0';
-        } else {
-          const diff = total - active;
-          inactiveInput.value = diff === 0 ? '-' : String(diff);
-        }
-      }
-    }
-
-    // Photo Validation & Handling (Strict 10MB limit)
-    function handlePhotoFileChange(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-      if (!allowedTypes.includes(file.type)) {
-        event.target.value = '';
-        pendingPhotoData = null;
-        hidePhotoPreview();
-        Swal.fire({
-          icon: 'error',
-          title: 'Format Foto Tidak Didukung',
-          text: 'Harap unggah file gambar berformat JPG, JPEG, PNG, atau WEBP.',
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      if (file.size > MAX_PHOTO_BYTES) {
-        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
-        event.target.value = '';
-        pendingPhotoData = null;
-        hidePhotoPreview();
-        Swal.fire({
-          icon: 'error',
-          title: 'Ukuran Foto Melebihi Batas (Maksimal 10 MB)',
-          html: `File <b>${escapeHtml(file.name)}</b> berukuran <b>${sizeMb} MB</b>.<br/>Batas maksimal unggahan per jurnal adalah <b>10.00 MB</b>.`,
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = function (loadEvent) {
-        pendingPhotoData = {
-          name: file.name,
-          size: file.size,
-          dataUrl: loadEvent.target.result,
-        };
-        showPhotoPreview(pendingPhotoData);
-      };
-      reader.onerror = function () {
-        event.target.value = '';
-        pendingPhotoData = null;
-        hidePhotoPreview();
-        Swal.fire({
-          icon: 'error',
-          title: 'Gagal Membaca File Foto',
-          text: 'Terjadi kesalahan saat membaca file gambar. Silakan coba lagi.',
-          confirmButtonColor: '#0f2342',
-        });
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function showPhotoPreview(photoObj) {
-      const container = document.getElementById('photoPreviewContainer');
-      const img = document.getElementById('photoPreviewImg');
-      const nameEl = document.getElementById('photoPreviewName');
-      const metaEl = document.getElementById('photoPreviewMeta');
-
-      img.src = photoObj.dataUrl;
-      nameEl.textContent = photoObj.name;
-      const mb = (photoObj.size / (1024 * 1024)).toFixed(2);
-      metaEl.textContent = `Ukuran: ${mb} MB (Maks. 10 MB) • Terlampir`;
-      container.classList.remove('hidden');
-    }
-
-    function hidePhotoPreview() {
-      document.getElementById('photoPreviewContainer').classList.add('hidden');
-      document.getElementById('photoPreviewImg').src = '';
-    }
-
-    function clearPhotoSelection() {
-      document.getElementById('entryPhotoInput').value = '';
-      pendingPhotoData = null;
-      hidePhotoPreview();
-    }
-
-    function handleJournalSubmit(event) {
+    async function handleAuthLoginSubmit(event) {
       event.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const errorBanner = document.getElementById('authErrorBanner');
+      const submitBtn = document.getElementById('btnAuthLoginSubmit');
 
-      const editId = document.getElementById('editEntryId').value.trim();
-      const dateText = document.getElementById('entryDateText').value.trim();
-      const activity = document.getElementById('entryActivity').value.trim();
-      const className = document.getElementById('entryClass').value.trim();
-      const mapelJp = document.getElementById('entryMapelJp').value.trim();
-      const totalRaw = document.getElementById('studentTotal').value;
-      const activeRaw = document.getElementById('studentActive').value;
-      const inactiveRaw = document.getElementById('studentInactive').value.trim();
-      const problem = document.getElementById('entryProblem').value.trim() || '-';
-      const notes = document.getElementById('entryNotes').value.trim() || '-';
-
-      if (!dateText || !activity) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Data Wajib Belum Lengkap',
-          text: 'Mohon isi kolom Hari/Tanggal dan KD/Materi/Kegiatan terlebih dahulu.',
-          confirmButtonColor: '#0f2342',
-        });
+      if (!email || !password) {
+        errorBanner.textContent = 'Harap isi email dan password terlebih dahulu.';
+        errorBanner.classList.remove('hidden');
         return;
       }
 
-      const monthData = getActiveMonthData();
-      const existingEntry = editId ? monthData.entries.find((e) => e.id === editId) : null;
-
-      // Enforce 1 photo mandatory per journal entry
-      const finalPhoto = pendingPhotoData || (existingEntry ? {
-        name: existingEntry.photoName,
-        size: existingEntry.photoSize,
-        dataUrl: existingEntry.photoDataUrl,
-      } : null);
-
-      if (!finalPhoto || !finalPhoto.dataUrl) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Foto Dokumentasi Wajib Diunggah',
-          text: 'Setiap baris jurnal wajib memiliki 1 foto dokumentasi pembelajaran (maksimal 10 MB).',
-          confirmButtonColor: '#0f2342',
-        });
+      if (!window.FirebaseCloudBridge) {
+        errorBanner.textContent = 'Modul keamanan Firebase belum selesai dimuat. Muat ulang halaman dan pastikan internet aktif.';
+        errorBanner.classList.remove('hidden');
         return;
       }
 
-      if (finalPhoto.size > MAX_PHOTO_BYTES) {
-        Swal.fire({
-          icon: 'error',
-          title: 'Foto Melebihi 10 MB',
-          text: 'Ukuran file foto melebihi batas maksimal 10 MB.',
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
+      errorBanner.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
 
-      const studentTotal = totalRaw === '' ? '' : Math.max(0, parseInt(totalRaw, 10) || 0);
-      const studentActive = activeRaw === '' ? '' : Math.max(0, parseInt(activeRaw, 10) || 0);
-      let studentInactive = inactiveRaw;
-
-      if (studentInactive === '' && studentTotal !== '' && studentActive !== '') {
-        const diff = Math.max(0, studentTotal - studentActive);
-        studentInactive = diff === 0 ? '-' : String(diff);
-      }
-
-      const entryPayload = {
-        id: existingEntry ? existingEntry.id : `jrn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        dateText,
-        activity,
-        className,
-        mapelJp,
-        studentTotal,
-        studentActive,
-        studentInactive,
-        problem,
-        notes,
-        photoName: finalPhoto.name,
-        photoSize: finalPhoto.size,
-        photoDataUrl: finalPhoto.dataUrl,
-      };
-
-      if (existingEntry) {
-        monthData.entries = monthData.entries.map((item) =>
-          item.id === existingEntry.id ? entryPayload : item
-        );
-        persistAppState();
-        cancelEditEntry(false);
-        renderJournalTable();
-        renderMonthTabs();
-        updateStatistics();
-
+      try {
+        await window.FirebaseCloudBridge.loginWithEmail(firebaseConfigState, email, password);
+        document.getElementById('authPasswordInput').value = '';
         Swal.fire({
           icon: 'success',
-          title: 'Jurnal Diperbarui',
-          text: 'Perubahan baris jurnal telah disimpan.',
+          title: 'Login Berhasil',
+          text: `Selamat datang, ${email}`,
           timer: 1500,
           showConfirmButton: false,
         });
-      } else {
-        monthData.entries.push(entryPayload);
-        persistAppState();
-        resetJournalFormFields();
-        renderJournalTable();
-        renderMonthTabs();
-        updateStatistics();
-
-        Swal.fire({
-          icon: 'success',
-          title: 'Jurnal Berhasil Ditambahkan',
-          text: 'Baris jurnal beserta foto dokumentasi telah masuk ke laporan bulan aktif.',
-          timer: 1700,
-          showConfirmButton: false,
-        });
+      } catch (err) {
+        console.error('Login Firebase gagal:', err);
+        errorBanner.textContent = mapFirebaseAuthError(err);
+        errorBanner.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
       }
     }
 
-    function startEditEntry(entryId) {
-      const monthData = getActiveMonthData();
-      const entry = monthData.entries.find((e) => e.id === entryId);
-      if (!entry) return;
-
-      document.getElementById('editEntryId').value = entry.id;
-      document.getElementById('entryDateText').value = entry.dateText;
-      document.getElementById('entryActivity').value = entry.activity;
-      document.getElementById('entryClass').value = entry.className || '';
-      document.getElementById('entryMapelJp').value = entry.mapelJp || '';
-      document.getElementById('studentTotal').value = entry.studentTotal === '' ? '' : entry.studentTotal;
-      document.getElementById('studentActive').value = entry.studentActive === '' ? '' : entry.studentActive;
-      document.getElementById('studentInactive').value = entry.studentInactive || '';
-      document.getElementById('entryProblem').value = entry.problem || '';
-      document.getElementById('entryNotes').value = entry.notes || '';
-      document.getElementById('entryPhotoInput').value = '';
-
-      pendingPhotoData = null;
-      showPhotoPreview({
-        name: entry.photoName || 'dokumentasi-tersimpan.jpg',
-        size: entry.photoSize || 0,
-        dataUrl: entry.photoDataUrl,
-      });
-
-      document.getElementById('entryFormTitle').textContent = '2. Edit Baris Jurnal Mengajar Bulanan';
-      document.getElementById('submitBtnText').textContent = 'Simpan Perubahan Jurnal';
-      document.getElementById('btnCancelEdit').classList.remove('hidden');
-
-      document.getElementById('journalForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-
-    function cancelEditEntry(resetFields = true) {
-      document.getElementById('editEntryId').value = '';
-      document.getElementById('entryFormTitle').textContent = '2. Input Baris Jurnal Mengajar Bulanan';
-      document.getElementById('submitBtnText').textContent = 'Tambah ke Jurnal Bulan Ini';
-      document.getElementById('btnCancelEdit').classList.add('hidden');
-      if (resetFields) {
-        resetJournalFormFields();
-      }
-    }
-
-    function resetJournalFormFields() {
-      document.getElementById('editEntryId').value = '';
-      document.getElementById('journalForm').reset();
-      pendingPhotoData = null;
-      hidePhotoPreview();
-    }
-
-    function deleteEntry(entryId) {
-      const monthData = getActiveMonthData();
-      const entry = monthData.entries.find((e) => e.id === entryId);
-      if (!entry) return;
-
+    function handleAuthLogout() {
       Swal.fire({
-        icon: 'warning',
-        title: 'Hapus Baris Jurnal?',
-        html: `Apakah Anda yakin ingin menghapus kegiatan <b>${escapeHtml(entry.activity)}</b> (${escapeHtml(entry.dateText)})?`,
+        icon: 'question',
+        title: 'Keluar & Kunci Aplikasi?',
+        text: 'Anda harus memasukkan kembali Email dan Password untuk mengakses atau mengubah jurnal.',
         showCancelButton: true,
-        confirmButtonText: 'Ya, Hapus',
+        confirmButtonText: 'Ya, Keluar',
         cancelButtonText: 'Batal',
         confirmButtonColor: '#be123c',
-        cancelButtonColor: '#64748b',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          monthData.entries = monthData.entries.filter((e) => e.id !== entryId);
-          persistAppState();
-          renderJournalTable();
-          renderMonthTabs();
-          updateStatistics();
-
-          Swal.fire({
-            icon: 'success',
-            title: 'Terhapus',
-            text: 'Baris jurnal telah dihapus dari laporan bulan ini.',
-            timer: 1500,
-            showConfirmButton: false,
-          });
-        }
-      });
-    }
-
-    function renderJournalTable() {
-      const tbody = document.getElementById('journalTableBody');
-      const monthData = getActiveMonthData();
-      const entries = monthData.entries || [];
-
-      if (entries.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="12" class="text-center py-8 text-slate-500 italic">
-              Belum ada data jurnal mengajar pada bulan <b>${escapeHtml(getActiveMonthMeta().label)}</b>. Silakan tambahkan entri jurnal melalui form di atas.
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = entries.map((entry, idx) => {
-        const totalDisplay = entry.studentTotal === '' ? '-' : entry.studentTotal;
-        const activeDisplay = entry.studentActive === '' ? '-' : entry.studentActive;
-        const inactiveDisplay = entry.studentInactive === '' ? '-' : entry.studentInactive;
-
-        return `
-          <tr>
-            <td class="text-center font-semibold">${idx + 1}</td>
-            <td class="font-medium whitespace-nowrap">${escapeHtml(entry.dateText)}</td>
-            <td class="font-medium text-slate-900">${escapeHtml(entry.activity)}</td>
-            <td class="text-center">${escapeHtml(entry.className || '-')}</td>
-            <td class="text-center">${escapeHtml(entry.mapelJp || '-')}</td>
-            <td class="text-center">${escapeHtml(String(totalDisplay))}</td>
-            <td class="text-center">${escapeHtml(String(activeDisplay))}</td>
-            <td class="text-center">${escapeHtml(String(inactiveDisplay))}</td>
-            <td>${escapeHtml(entry.problem || '-')}</td>
-            <td class="text-center">
-              ${
-                entry.photoDataUrl
-                  ? `<img
-                      src="${entry.photoDataUrl}"
-                      alt="Dokumentasi ${escapeHtml(entry.activity)}"
-                      onclick="openPhotoLightbox('${escapeAttr(entry.id)}')"
-                      class="doc-photo-thumb w-24 h-16 object-cover rounded-md mx-auto border border-slate-300 cursor-pointer hover:opacity-90 transition"
-                      title="Klik untuk memperbesar foto"
-                    />`
-                  : `<span class="text-rose-600 font-semibold">Tidak ada foto</span>`
-              }
-            </td>
-            <td>${escapeHtml(entry.notes || '-')}</td>
-            <td class="text-center no-print">
-              <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="startEditEntry('${escapeAttr(entry.id)}')"
-                  class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition"
-                  title="Edit Baris"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onclick="deleteEntry('${escapeAttr(entry.id)}')"
-                  class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
-                  title="Hapus Baris"
-                >
-                  Hapus
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function updateStatistics() {
-      const monthData = getActiveMonthData();
-      const entries = monthData.entries || [];
-
-      const totalEntries = entries.length;
-      let totalJp = 0;
-      let sumTotalStudents = 0;
-      let sumActiveStudents = 0;
-      let photoCount = 0;
-
-      entries.forEach((e) => {
-        if (e.photoDataUrl) photoCount += 1;
-
-        // Extract JP numbers such as "3JP" or "/ 2 JP"
-        const jpMatches = String(e.mapelJp || '').match(/(\d+)\s*JP/i);
-        if (jpMatches && jpMatches[1]) {
-          totalJp += parseInt(jpMatches[1], 10);
-        }
-
-        const tot = parseInt(e.studentTotal, 10);
-        const act = parseInt(e.studentActive, 10);
-        if (!Number.isNaN(tot) && tot > 0 && !Number.isNaN(act)) {
-          sumTotalStudents += tot;
-          sumActiveStudents += Math.min(tot, Math.max(0, act));
-        }
-      });
-
-      const avgAttendance = sumTotalStudents > 0
-        ? `${Math.round((sumActiveStudents / sumTotalStudents) * 100)}%`
-        : '-';
-
-      document.getElementById('statTotalEntries').textContent = String(totalEntries);
-      document.getElementById('statTotalJp').textContent = `${totalJp} JP`;
-      document.getElementById('statAvgAttendance').textContent = avgAttendance;
-      document.getElementById('statPhotoCount').textContent = `${photoCount} / ${totalEntries}`;
-    }
-
-    // End-of-Month Signatories Sync & Save
-    function syncSignoffPreview() {
-      const place = document.getElementById('signPlace').value.trim() || 'Manado';
-      const dateRaw = document.getElementById('signDate').value;
-      const principalName = document.getElementById('signPrincipalName').value.trim() || '-';
-      const principalNip = document.getElementById('signPrincipalNip').value.trim();
-      const supervisorName = document.getElementById('signSupervisorName').value.trim() || '-';
-      const supervisorNip = document.getElementById('signSupervisorNip').value.trim();
-      const teacherName = document.getElementById('signTeacherName').value.trim() || '-';
-      const teacherNip = document.getElementById('signTeacherNip').value.trim();
-
-      document.getElementById('outSignPlace').textContent = place;
-      document.getElementById('outSignDateFormatted').textContent = formatIndonesianDate(dateRaw);
-
-      document.getElementById('outPrincipalName').textContent = principalName;
-      document.getElementById('outPrincipalNip').textContent = principalNip ? `NIP ${principalNip}` : '';
-
-      document.getElementById('outSupervisorName').textContent = supervisorName;
-      document.getElementById('outSupervisorNip').textContent = supervisorNip ? `NIP ${supervisorNip}` : '';
-
-      document.getElementById('outTeacherName').textContent = teacherName;
-      document.getElementById('outTeacherNip').textContent = teacherNip ? `NIP ${teacherNip}` : '';
-    }
-
-    function saveSignoffData() {
-      const monthData = getActiveMonthData();
-      const place = document.getElementById('signPlace').value.trim();
-      const date = document.getElementById('signDate').value.trim();
-      const principalName = document.getElementById('signPrincipalName').value.trim();
-      const principalNip = document.getElementById('signPrincipalNip').value.trim();
-      const supervisorName = document.getElementById('signSupervisorName').value.trim();
-      const supervisorNip = document.getElementById('signSupervisorNip').value.trim();
-      const teacherName = document.getElementById('signTeacherName').value.trim();
-      const teacherNip = document.getElementById('signTeacherNip').value.trim();
-
-      if (!place || !date || !principalName || !supervisorName || !teacherName) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Data Pengesahan Belum Lengkap',
-          text: 'Pastikan Tempat, Tanggal, Nama Kepala Sekolah, Nama Koordinator Pengawas, dan Nama Guru Mata Pelajaran telah terisi.',
-          confirmButtonColor: '#0f2342',
-        });
-        return;
-      }
-
-      monthData.signoff = {
-        place,
-        date,
-        principalName,
-        principalNip,
-        supervisorName,
-        supervisorNip,
-        teacherName,
-        teacherNip,
-      };
-
-      persistAppState();
-      syncSignoffPreview();
-
-      Swal.fire({
-        icon: 'success',
-        title: 'Pengesahan Akhir Bulan Tersimpan',
-        text: `Blok pengesahan untuk ${getActiveMonthMeta().label} berhasil diperbarui dan siap dicetak.`,
-        timer: 1800,
-        showConfirmButton: false,
-      });
-    }
-
-    function formatIndonesianDate(isoDateStr) {
-      const fallbackYear = appState.identity?.activeYear || 2027;
-      if (!isoDateStr) return `.................... ${fallbackYear}`;
-      const parts = isoDateStr.split('-');
-      if (parts.length !== 3) return isoDateStr;
-      const year = parseInt(parts[0], 10);
-      const monthIdx = parseInt(parts[1], 10) - 1;
-      const day = parseInt(parts[2], 10);
-      const monthsId = [
-        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-      ];
-      if (Number.isNaN(day) || !monthsId[monthIdx]) return isoDateStr;
-      return `${day} ${monthsId[monthIdx]} ${year}`;
-    }
-
-    // Photo Lightbox
-    function openPhotoLightbox(entryId) {
-      const monthData = getActiveMonthData();
-      const entry = monthData.entries.find((e) => e.id === entryId);
-      if (!entry || !entry.photoDataUrl) return;
-
-      document.getElementById('lightboxImg').src = entry.photoDataUrl;
-      document.getElementById('lightboxTitle').textContent = entry.activity || 'Dokumentasi Pembelajaran';
-      document.getElementById('lightboxSubtitle').textContent = `${entry.dateText} • ${entry.photoName || 'Foto Bukti'}`;
-      document.getElementById('photoLightbox').classList.remove('hidden');
-    }
-
-    function closePhotoLightbox() {
-      document.getElementById('photoLightbox').classList.add('hidden');
-      document.getElementById('lightboxImg').src = '';
-    }
-
-    // Print / Save PDF Handler
-    function handlePrintReport() {
-      const monthData = getActiveMonthData();
-      const meta = getActiveMonthMeta();
-
-      if (!monthData.entries || monthData.entries.length === 0) {
-        Swal.fire({
-          icon: 'info',
-          title: 'Jurnal Bulan Ini Masih Kosong',
-          text: `Belum ada baris jurnal pada ${meta.label}. Anda tetap dapat mencetak format kosong atau menambahkan data terlebih dahulu.`,
-          showCancelButton: true,
-          confirmButtonText: 'Tetap Cetak',
-          cancelButtonText: 'Batal',
-          confirmButtonColor: '#0f2342',
-        }).then((res) => {
-          if (res.isConfirmed) {
-            window.print();
+      }).then(async (res) => {
+        if (res.isConfirmed && window.FirebaseCloudBridge) {
+          try {
+            if (typeof unsubscribeMetaListener === 'function') {
+              unsubscribeMetaListener();
+              unsubscribeMetaListener = null;
+            }
+            if (typeof unsubscribeEntriesListener === 'function') {
+              unsubscribeEntriesListener();
+              unsubscribeEntriesListener = null;
+            }
+            await window.FirebaseCloudBridge.logoutUser(firebaseConfigState);
+          } catch (err) {
+            console.error('Gagal logout:', err);
           }
-        });
-        return;
-      }
-
-      window.print();
-    }
-
-    // Export Current Month Data as JSON Backup
-    function exportMonthJson() {
-      const meta = getActiveMonthMeta();
-      const monthData = getActiveMonthData();
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        school: appState.identity.schoolName,
-        year: Number(appState.identity.activeYear) || 2027,
-        academicYear: appState.identity.academicYear || '2026/2027',
-        semester: appState.identity.semester || 'Semester Genap',
-        month: meta.label,
-        identity: appState.identity,
-        data: monthData,
-      };
-
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Jurnal_Mengajar_${meta.key}_SMAN4_Manado.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      Swal.fire({
-        icon: 'success',
-        title: 'Backup JSON Diunduh',
-        text: `Arsip data ${meta.label} berhasil diunduh.`,
-        timer: 1600,
-        showConfirmButton: false,
-      });
-    }
-
-    // Reset Active Month Data
-    function resetActiveMonthData() {
-      const meta = getActiveMonthMeta();
-      Swal.fire({
-        icon: 'warning',
-        title: `Reset Data ${meta.label}?`,
-        text: `Seluruh baris jurnal pada ${meta.label} akan dikosongkan dan pengesahan dikembalikan ke standar.`,
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Reset Bulan Ini',
-        cancelButtonText: 'Batal',
-        confirmButtonColor: '#be123c',
-        cancelButtonColor: '#64748b',
-      }).then((res) => {
-        if (res.isConfirmed) {
-          appState.months[meta.key] = {
-            entries: [],
-            signoff: {
-              place: 'Manado',
-              date: meta.defaultSignDate,
-              principalName: DEFAULT_SIGNATORIES.principalName,
-              principalNip: DEFAULT_SIGNATORIES.principalNip,
-              supervisorName: DEFAULT_SIGNATORIES.supervisorName,
-              supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
-              teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
-              teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
-            },
-          };
-          persistAppState();
-          cancelEditEntry(true);
-          renderMonthTabs();
-          loadMonthIntoView();
-
-          Swal.fire({
-            icon: 'success',
-            title: 'Bulan Direset',
-            text: `Data ${meta.label} telah berhasil direset.`,
-            timer: 1500,
-            showConfirmButton: false,
-          });
         }
       });
     }
 
-    // TU Administration Guideline Modal
-    function openPhotoModalGuide() {
-      const year = appState.identity.activeYear || 2027;
-      const academicYear = appState.identity.academicYear || '2026/2027';
-      const semester = appState.identity.semester || 'Semester Genap';
-      Swal.fire({
-        icon: 'info',
-        title: 'Ketentuan Administrasi TU & Unggah Foto',
-        html: `
-          <div class="text-left text-sm space-y-2.5 text-slate-700">
-            <p>1. <b>Periode Aktif:</b> Laporan Jurnal Mengajar Tahun <b>${year}</b> (Tahun Ajaran <b>${academicYear}</b>, <b>${semester}</b>). Tahun berjalan, tahun ajaran, dan semester dapat diubah kapan saja pada bagian Identitas.</p>
-            <p>2. <b>Dokumentasi Foto:</b> Setiap baris jurnal <b>wajib memuat 1 foto</b> bukti kegiatan/pembelajaran dengan ukuran maksimal <b>10 MB</b>.</p>
-            <p>3. <b>Pengesahan Akhir Bulan:</b> Isi Tempat, Tanggal, Nama Kepala Sekolah, Nama Koordinator Pengawas / Pengawas Bina, dan Nama Guru Mata Pelajaran sebelum mencetak.</p>
-            <p>4. <b>Cetak / PDF:</b> Gunakan tombol <b>Cetak / Simpan PDF</b> untuk mencetak laporan resmi dengan orientasi lanskap dan tata letak tanda tangan tiga pihak.</p>
-          </div>
-        `,
-        confirmButtonText: 'Mengerti',
-        confirmButtonColor: '#0f2342',
+    function initFirebaseAuthGate() {
+      const overlay = document.getElementById('authGateOverlay');
+      const logoutBtn = document.getElementById('btnLogoutUser');
+      const userLabel = document.getElementById('loggedInUserLabel');
+
+      if (!window.FirebaseCloudBridge) {
+        setTimeout(initFirebaseAuthGate, 250);
+        return;
+      }
+
+      window.FirebaseCloudBridge.observeAuthState(firebaseConfigState, (user) => {
+        currentAuthenticatedUser = user;
+        if (user && !user.isAnonymous) {
+          if (overlay) overlay.classList.add('hidden');
+          if (logoutBtn) logoutBtn.classList.remove('hidden');
+          if (userLabel) userLabel.textContent = `Keluar (${user.email || 'Akun'})`;
+          startRealtimeListeners();
+        } else {
+          if (overlay) overlay.classList.remove('hidden');
+          if (logoutBtn) logoutBtn.classList.add('hidden');
+          updateCloudBadgeStatus(false, 'Menunggu Login');
+        }
       });
     }
 
-    // HTML & Attribute Escaping Helpers
-    function escapeHtml(str = '') {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function escapeAttr(str = '') {
-      return String(str).replace(/'/g, "\\'");
-    }
-
-    // Official Vector Emblem of SMA Negeri 4 Manado (Matches Uploaded Crest)
-    function getSman4ManadoLogoDataUrl() {
-      const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
-          <defs>
-            <path id="topArc" d="M 46,200 A 154,154 0 1,1 354,200" />
-            <path id="bottomArc" d="M 44,212 A 156,156 0 0,0 356,212" />
-            <path id="mottoArc" d="M 112,248 Q 200,224 288,248" />
-          </defs>
-
-          <!-- Outer White Circle & Black Rim -->
-          <circle cx="200" cy="200" r="194" fill="#ffffff" stroke="#111111" stroke-width="5" />
-          <!-- Inner Blue Ring -->
-          <circle cx="200" cy="200" r="142" fill="#1b2b85" stroke="#111111" stroke-width="3" />
-
-          <!-- Shield / Pentagon Base (Red Top, White Bottom) -->
-          <path d="M 200,62 L 320,132 C 328,185 316,258 286,288 C 245,305 155,305 114,288 C 84,258 72,185 80,132 Z" fill="#ffffff" stroke="#111111" stroke-width="3" />
-          <path d="M 200,62 L 320,132 C 323,152 324,172 323,190 L 77,190 C 76,172 77,152 80,132 Z" fill="#f00000" stroke="#111111" stroke-width="2.5" />
-
-          <!-- Torch Flame & Handle -->
-          <path d="M 200,72 C 184,92 176,112 186,130 C 192,138 208,138 214,130 C 224,112 216,92 200,72 Z" fill="#e11d24" stroke="#7f1d1d" stroke-width="1.5" />
-          <path d="M 200,86 C 190,100 186,114 193,126 C 197,131 203,131 207,126 C 214,114 210,100 200,86 Z" fill="#facc15" />
-          <path d="M 200,100 C 194,108 193,117 197,124 C 199,127 201,127 203,124 C 207,117 206,108 200,100 Z" fill="#fef9c3" />
-          <rect x="186" y="131" width="28" height="7" rx="2" fill="#d97706" stroke="#111111" stroke-width="1.5" />
-          <polygon points="189,138 211,138 208,162 192,162" fill="#f59e0b" stroke="#111111" stroke-width="1.5" />
-
-          <!-- Yellow Circle with Coconut Palm Tree -->
-          <circle cx="200" cy="196" r="44" fill="#fff200" stroke="#111111" stroke-width="2.5" />
-          <!-- Palm Trunk -->
-          <path d="M 197,238 Q 201,212 199,184 L 203,184 Q 205,212 203,238 Z" fill="#1f2916" />
-          <!-- Palm Fronds -->
-          <g stroke="#14532d" stroke-width="2.2" fill="none" stroke-linecap="round">
-            <path d="M 201,184 Q 178,174 166,192" />
-            <path d="M 201,184 Q 176,184 168,204" />
-            <path d="M 201,184 Q 184,166 174,174" />
-            <path d="M 201,184 Q 224,174 236,192" />
-            <path d="M 201,184 Q 226,184 234,204" />
-            <path d="M 201,184 Q 218,166 228,174" />
-            <path d="M 201,184 Q 201,164 195,160" />
-            <path d="M 201,184 Q 203,164 209,160" />
-          </g>
-          <circle cx="198" cy="187" r="2.5" fill="#7c2d12" />
-          <circle cx="203" cy="187" r="2.5" fill="#7c2d12" />
-
-          <!-- Motto Text -->
-          <text font-family="Arial Narrow, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#111111" text-anchor="middle">
-            <textPath href="#mottoArc" startOffset="50%">DISIPLIN NAFASKU PRESTASI TUJUANKU</textPath>
-          </text>
-
-          <!-- Open Book -->
-          <g fill="#ffffff" stroke="#111111" stroke-width="2.2" stroke-linejoin="round">
-            <polygon points="154,255 200,261 200,287 154,281" />
-            <polygon points="246,255 200,261 200,287 246,281" />
-            <line x1="162" y1="263" x2="192" y2="266" stroke-width="1.5" />
-            <line x1="162" y1="269" x2="192" y2="272" stroke-width="1.5" />
-            <line x1="162" y1="275" x2="192" y2="278" stroke-width="1.5" />
-            <line x1="238" y1="263" x2="208" y2="266" stroke-width="1.5" />
-            <line x1="238" y1="269" x2="208" y2="272" stroke-width="1.5" />
-            <line x1="238" y1="275" x2="208" y2="278" stroke-width="1.5" />
-          </g>
-
-          <!-- Bottom Gold Coins/Emblems -->
-          <circle cx="192" cy="316" r="13" fill="#e5d352" stroke="#111111" stroke-width="1.5" />
-          <circle cx="208" cy="313" r="14" fill="#f3e675" stroke="#111111" stroke-width="1.5" />
-
-          <!-- Left & Right Blue Stars -->
-          <polygon points="48,236 52,247 64,247 54,254 58,265 48,258 38,265 42,254 32,247 44,247" fill="#1b2b85" />
-          <polygon points="352,236 356,247 368,247 358,254 362,265 352,258 342,265 346,254 336,247 348,247" fill="#1b2b85" />
-
-          <!-- Outer Circular Texts -->
-          <text font-family="Arial Narrow, Arial, sans-serif" font-size="23" font-weight="bold" fill="#111111" text-anchor="middle" letter-spacing="0.5">
-            <textPath href="#topArc" startOffset="50%">DINAS PENDIDIKAN DAERAH PROVINSI SULAWESI UTARA</textPath>
-          </text>
-          <text font-family="Arial Narrow, Arial, sans-serif" font-size="26" font-weight="bold" fill="#f00000" stroke="#111111" stroke-width="1" paint-order="stroke" text-anchor="middle" letter-spacing="1">
-            <textPath href="#bottomArc" startOffset="50%">SMA NEGERI 4 MANADO</textPath>
-          </text>
-        </svg>
-      `.trim();
-      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-    }
-
+    function loadFirebaseConfig() {
+// ... existing code ... -->
     function applySchoolLogoBranding() {
       const logoUrl = getSman4ManadoLogoDataUrl();
       const headerLogoEl = document.getElementById('headerSchoolLogo');
+      const authLogoEl = document.getElementById('authModalLogo');
       const faviconEl = document.getElementById('schoolFavicon');
       if (headerLogoEl) headerLogoEl.src = logoUrl;
+      if (authLogoEl) authLogoEl.src = logoUrl;
       if (faviconEl) faviconEl.href = logoUrl;
     }
 
@@ -2945,6 +1763,7 @@
       populateIdentityInputs();
       renderMonthTabs();
       loadMonthIntoView();
+      initFirebaseAuthGate();
     });
   </script>
 </body>
