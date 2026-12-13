@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Jurnal Mengajar Bulanan 2027 — SMA Negeri 4 Manado</title>
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#0f2342',
+              900: '#0b192f',
+              950: '#061021',
+            },
+            school: {
+              gold: '#c59b27',
+              goldLight: '#fdf7e7',
+            }
+          },
+          boxShadow: {
+            card: '0 1px 3px 0 rgba(15, 35, 66, 0.06), 0 1px 2px -1px rgba(15, 35, 66, 0.04)',
+            elevated: '0 10px 25px -5px rgba(15, 35, 66, 0.08), 0 8px 10px -6px rgba(15, 35, 66, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SweetAlert2 via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Official report table styling */
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .report-table th,
+    .report-table td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+      vertical-align: top;
+    }
+    .report-table thead th {
+      background-color: #0f2342;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .report-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .report-table tbody tr:hover {
+      background-color: #eff6ff;
+    }
+
+    /* Official Print / PDF Stylesheet */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm 10mm 12mm 10mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt !important;
+        line-height: 1.35 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .print-container {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+
+      .report-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .report-table th,
+      .report-table td {
+        border: 1px solid #1e293b !important;
+        padding: 5px 6px !important;
+        font-size: 8.5pt !important;
+        color: #000000 !important;
+      }
+
+      .report-table thead th {
+        background-color: #e2e8f0 !important;
+        color: #0f172a !important;
+        font-weight: 700 !important;
+      }
+
+      .report-table tbody tr {
+        background-color: #ffffff !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      .doc-photo-thumb {
+        width: 78px !important;
+        height: 54px !important;
+        object-fit: cover !important;
+        border: 1px solid #475569 !important;
+      }
+
+      .signature-section {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-top: 14px !important;
+      }
+    }
+
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-900 selection:text-white">
+
+  <!-- Top Navigation & Action Bar (Hidden on Print) -->
+  <header class="no-print sticky top-0 z-30 bg-navy-900 text-white border-b border-navy-850 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- Official Emblem SVG -->
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-navy-950 font-extrabold shadow-inner shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3L2 8l10 5 10-5-10-5z" />
+            <path d="M6 10.5v6c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5v-6" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
+              TA 2026/2027 • Semester Genap
+            </span>
+            <span id="storageBadge" class="text-xs text-emerald-300 flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+              Tersimpan Lokal
+            </span>
+          </div>
+          <h1 class="font-display text-base sm:text-lg font-bold tracking-tight text-white mt-0.5">
+            E-Jurnal Mengajar Bulanan Tahun 2027 — SMA Negeri 4 Manado
+          </h1>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onclick="openPhotoModalGuide()"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 transition flex items-center gap-1.5"
+          title="Ketentuan Administrasi & Unggah Foto"
+        >
+          <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Ketentuan TU
+        </button>
+
+        <button
+          type="button"
+          onclick="exportMonthJson()"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/15 text-slate-100 border border-white/15 transition flex items-center gap-1.5"
+          title="Cadangkan Data Bulan Ini (JSON)"
+        >
+          <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Backup JSON
+        </button>
+
+        <button
+          type="button"
+          onclick="resetActiveMonthData()"
+          class="px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border border-rose-400/30 transition flex items-center gap-1.5"
+          title="Reset Data Bulan Aktif"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          Reset Bulan
+        </button>
+
+        <button
+          type="button"
+          onclick="handlePrintReport()"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-navy-950 shadow-sm transition flex items-center gap-1.5"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          Cetak / Simpan PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="print-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Month Selector Tabs (Januari 2027 - Juni 2027) -->
+    <section class="no-print bg-white rounded-2xl p-4 shadow-card border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">
+            Periode Jurnal Bulanan — Semester Genap Tahun 2027
+          </h2>
+          <p class="text-xs text-slate-500">
+            Pilih bulan pada Tahun Ajaran 2026/2027 (Januari 2027 s.d. Juni 2027). Setiap bulan memiliki entri jurnal, dokumentasi foto (maks. 10MB/entri), dan blok pengesahan tersendiri.
+          </p>
+        </div>
+        <span id="activePeriodLabel" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-900 border border-blue-200 self-start sm:self-auto">
+          Januari 2027
+        </span>
+      </div>
+
+      <div id="monthTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Monthly Statistics Summary (Hidden on Print) -->
+    <section class="no-print grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-200/80 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-800 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Entri Jurnal</p>
+          <p id="statTotalEntries" class="text-xl font-bold text-navy-900">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-200/80 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Akumulasi Jam Pelajaran</p>
+          <p id="statTotalJp" class="text-xl font-bold text-navy-900">0 JP</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-200/80 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Rata-rata Keaktifan Siswa</p>
+          <p id="statAvgAttendance" class="text-xl font-bold text-navy-900">0%</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-card border border-slate-200/80 flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Dokumentasi Foto Terunggah</p>
+          <p id="statPhotoCount" class="text-xl font-bold text-navy-900">0 / 0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Document Identity & Header Form (Editable & Reflected in Official Report) -->
+    <section class="no-print bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-navy-900">
+            1. Identitas Dokumen &amp; Guru Mata Pelajaran
+          </h2>
+          <p class="text-xs text-slate-500">
+            Sesuai format laporan sertifikasi dan administrasi pembelajaran tatap muka SMA Negeri 4 Manado.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="saveIdentityInfo()"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-navy-900 hover:bg-navy-850 text-white transition flex items-center gap-1.5 self-start sm:self-auto"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          Simpan Identitas
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div>
+          <label for="idSchoolName" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Nama Sekolah
+          </label>
+          <input
+            id="idSchoolName"
+            type="text"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            placeholder="SMA NEGERI 4 MANADO"
+          />
+        </div>
+
+        <div>
+          <label for="idTeacherName" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Nama Guru
+          </label>
+          <input
+            id="idTeacherName"
+            type="text"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            placeholder="GLENDY AMSTRONG TAAWOEDA, S.Pd"
+          />
+        </div>
+
+        <div>
+          <label for="idTeacherNip" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            NIP Guru
+          </label>
+          <input
+            id="idTeacherNip"
+            type="text"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            placeholder="199308212022211005"
+          />
+        </div>
+
+        <div>
+          <label for="idSubject" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Mata Pelajaran
+          </label>
+          <input
+            id="idSubject"
+            type="text"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            placeholder="INFORMATIKA"
+          />
+        </div>
+
+        <div>
+          <label for="idTeacherStatus" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Status Guru
+          </label>
+          <select
+            id="idTeacherStatus"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-white focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+          >
+            <option value="ASN">ASN</option>
+            <option value="PNS">PNS</option>
+            <option value="PPPK">PPPK</option>
+            <option value="GTT / Honor">GTT / Honor</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+            Tahun Ajaran &amp; Semester
+          </label>
+          <div class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-navy-900">
+            2026/2027 — Semester Genap (2027)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journal Entry Input Form (1 Photo Mandatory per Entry, Max 10MB) -->
+    <section class="no-print bg-white rounded-2xl p-5 sm:p-6 shadow-card border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+        <div>
+          <h2 id="entryFormTitle" class="font-display text-base sm:text-lg font-bold text-navy-900">
+            2. Input Baris Jurnal Mengajar Bulanan
+          </h2>
+          <p class="text-xs text-slate-500">
+            Setiap entri jurnal <span class="font-semibold text-rose-600">wajib menyertakan 1 foto dokumentasi</span> (format JPG/PNG/WEBP, ukuran maksimal <span class="font-semibold text-navy-900">10 MB</span>).
+          </p>
+        </div>
+        <button
+          id="btnCancelEdit"
+          type="button"
+          onclick="cancelEditEntry()"
+          class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition self-start sm:self-auto"
+        >
+          Batal Edit
+        </button>
+      </div>
+
+      <form id="journalForm" onsubmit="handleJournalSubmit(event)" class="space-y-5" novalidate>
+        <input type="hidden" id="editEntryId" value="" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Hari/Tanggal -->
+          <div>
+            <label for="entryDateText" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Hari / Tanggal <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="entryDateText"
+              type="text"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: Senin, 11 Januari 2027"
+            />
+          </div>
+
+          <!-- KD/Materi/Kegiatan -->
+          <div class="lg:col-span-2">
+            <label for="entryActivity" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              KD / Materi / Kegiatan <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="entryActivity"
+              type="text"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: Berpikir Komputasional &amp; Analisis Data"
+            />
+          </div>
+
+          <!-- Kelas -->
+          <div>
+            <label for="entryClass" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Kelas
+            </label>
+            <input
+              id="entryClass"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: XI-2 / XII-5 / Perpus"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Mapel/JPL -->
+          <div>
+            <label for="entryMapelJp" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Mapel / JPL
+            </label>
+            <input
+              id="entryMapelJp"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: Informatika / 3JP"
+            />
+          </div>
+
+          <!-- Keadaan Siswa: Jumlah -->
+          <div>
+            <label for="studentTotal" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Jumlah Siswa
+            </label>
+            <input
+              id="studentTotal"
+              type="number"
+              min="0"
+              max="200"
+              oninput="recalculateStudentAbsence()"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="0"
+            />
+          </div>
+
+          <!-- Keadaan Siswa: Aktif -->
+          <div>
+            <label for="studentActive" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Siswa Aktif (Hadir)
+            </label>
+            <input
+              id="studentActive"
+              type="number"
+              min="0"
+              max="200"
+              oninput="recalculateStudentAbsence()"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="0"
+            />
+          </div>
+
+          <!-- Keadaan Siswa: Tidak Aktif -->
+          <div>
+            <label for="studentInactive" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Tidak Aktif / Absen
+            </label>
+            <input
+              id="studentInactive"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Otomatis atau -"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Masalah -->
+          <div>
+            <label for="entryProblem" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Masalah / Kendala
+            </label>
+            <input
+              id="entryProblem"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: - atau jaringan lab kurang stabil"
+            />
+          </div>
+
+          <!-- Keterangan -->
+          <div>
+            <label for="entryNotes" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Keterangan (KET.)
+            </label>
+            <input
+              id="entryNotes"
+              type="text"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Contoh: Terlaksana sesuai jadwal"
+            />
+          </div>
+
+          <!-- Upload Foto Dokumentasi (Wajib 1 Foto, Maks 10MB) -->
+          <div>
+            <label for="entryPhotoInput" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Foto Dokumentasi (Wajib 1 Foto, Maks. 10MB) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              id="entryPhotoInput"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              onchange="handlePhotoFileChange(event)"
+              class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-900 hover:file:bg-blue-100 border border-slate-300 rounded-xl p-1.5 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Photo Preview Box -->
+        <div id="photoPreviewContainer" class="hidden rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <img
+              id="photoPreviewImg"
+              src=""
+              alt="Pratinjau Foto Dokumentasi"
+              class="w-24 h-16 rounded-lg object-cover border border-slate-300 bg-white shrink-0"
+            />
+            <div>
+              <p class="text-xs font-bold text-navy-900" id="photoPreviewName">nama-foto.jpg</p>
+              <p class="text-xs text-slate-500" id="photoPreviewMeta">Ukuran: 0.00 MB • Siap dilampirkan</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="clearPhotoSelection()"
+            class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition self-start sm:self-auto"
+          >
+            Hapus Foto Pilihan
+          </button>
+        </div>
+
+        <!-- Submit Row -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button
+            type="button"
+            onclick="resetJournalFormFields()"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+          >
+            Bersihkan Form
+          </button>
+          <button
+            id="btnSubmitJournal"
+            type="submit"
+            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 hover:bg-navy-850 text-white shadow-sm transition flex items-center gap-2"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="submitBtnText">Tambah ke Jurnal Bulan Ini</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Official Report Sheet (Visible on Screen & Formatted for Print/PDF) -->
+    <section class="report-card bg-white rounded-2xl p-5 sm:p-8 shadow-card border border-slate-200/80">
+
+      <!-- Official Report Header -->
+      <div class="text-center border-b-2 border-navy-900 pb-4 mb-5">
+        <p class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-600">
+          PEMERINTAH PROVINSI SULAWESI UTARA — DINAS PENDIDIKAN DAERAH
+        </p>
+        <h2 class="font-display text-lg sm:text-2xl font-extrabold uppercase tracking-wide text-navy-950 mt-0.5">
+          LAPORAN KEGIATAN PEMBELAJARAN TATAP MUKA
+        </h2>
+        <p class="text-xs sm:text-sm font-semibold text-slate-700 mt-0.5">
+          JURNAL MENGAJAR BULANAN • TAHUN AJARAN 2026/2027 (SEMESTER GENAP — TAHUN 2027)
+        </p>
+      </div>
+
+      <!-- Metadata Block (Matches Official Certification Document) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1.5 text-xs sm:text-sm mb-6 bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">NAMA SEKOLAH</span>
+            <span class="col-span-7 font-bold text-navy-950">: <span id="repSchoolName">SMA NEGERI 4 MANADO</span></span>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">NAMA GURU</span>
+            <span class="col-span-7 font-bold text-navy-950">: <span id="repTeacherName">GLENDY AMSTRONG TAAWOEDA, S.Pd</span></span>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">NIP GURU</span>
+            <span class="col-span-7 font-medium text-slate-800">: <span id="repTeacherNip">199308212022211005</span></span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">MATA PELAJARAN</span>
+            <span class="col-span-7 font-bold text-navy-950">: <span id="repSubject">INFORMATIKA</span></span>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">STATUS GURU</span>
+            <span class="col-span-7 font-semibold text-slate-800">: <span id="repTeacherStatus">ASN</span></span>
+          </div>
+          <div class="grid grid-cols-12 gap-2">
+            <span class="col-span-5 font-semibold text-slate-700 uppercase">BULAN / TA</span>
+            <span class="col-span-7 font-bold text-navy-950">: <span id="repMonthYear">JANUARI 2027</span> (TA 2026/2027 Genap)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Journal Table -->
+      <div class="overflow-x-auto">
+        <table class="report-table text-xs">
+          <thead>
+            <tr>
+              <th rowspan="2" class="w-10 text-center">NO</th>
+              <th rowspan="2" class="w-28 text-center">HARI/TGL</th>
+              <th rowspan="2" class="min-w-[190px]">KD/MATERI/KEGIATAN</th>
+              <th rowspan="2" class="w-20 text-center">KELAS</th>
+              <th rowspan="2" class="w-24 text-center">MAPEL/JPL</th>
+              <th colspan="3" class="text-center">KEADAAN SISWA</th>
+              <th rowspan="2" class="min-w-[120px]">MASALAH</th>
+              <th rowspan="2" class="w-32 text-center">DOKUMENTASI PEMBELAJARAN</th>
+              <th rowspan="2" class="min-w-[110px]">KET.</th>
+              <th rowspan="2" class="w-24 text-center no-print">AKSI</th>
+            </tr>
+            <tr>
+              <th class="w-14 text-center">JUMLAH</th>
+              <th class="w-14 text-center">AKTIF</th>
+              <th class="w-14 text-center">TIDAK</th>
+            </tr>
+          </thead>
+          <tbody id="journalTableBody">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- End-of-Month Pengesahan / Signatories Input Form (Hidden on Print) -->
+      <div class="no-print mt-8 pt-6 border-t-2 border-slate-200">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-display text-base sm:text-lg font-bold text-navy-900">
+              3. Pengesahan / Penutup Akhir Bulan (<span id="signoffMonthTitle">Januari 2027</span>)
+            </h3>
+            <p class="text-xs text-slate-500">
+              Lengkapi tempat, tanggal pengesahan, serta nama dan NIP pejabat penandatangan untuk bulan aktif ini.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="saveSignoffData()"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Simpan Pengesahan Bulan Ini
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/80 mb-4">
+          <div>
+            <label for="signPlace" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Tempat Pengesahan
+            </label>
+            <input
+              id="signPlace"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Manado"
+            />
+          </div>
+
+          <div>
+            <label for="signDate" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Tanggal Pengesahan (2027)
+            </label>
+            <input
+              id="signDate"
+              type="date"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+            />
+          </div>
+
+          <div>
+            <label for="signPrincipalName" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Nama Kepala Sekolah
+            </label>
+            <input
+              id="signPrincipalName"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Dra. Jaquelien Dien, M.Pd"
+            />
+          </div>
+
+          <div>
+            <label for="signPrincipalNip" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              NIP Kepala Sekolah (Opsional)
+            </label>
+            <input
+              id="signPrincipalNip"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="196711161992032004"
+            />
+          </div>
+
+          <div>
+            <label for="signSupervisorName" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Koordinator Pengawas / Pengawas Bina
+            </label>
+            <input
+              id="signSupervisorName"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Machson Kantale, S.Pd., M.Pd"
+            />
+          </div>
+
+          <div>
+            <label for="signSupervisorNip" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              NIP Koordinator Pengawas (Opsional)
+            </label>
+            <input
+              id="signSupervisorNip"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="196905082000121001"
+            />
+          </div>
+
+          <div>
+            <label for="signTeacherName" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              Nama Guru Mata Pelajaran
+            </label>
+            <input
+              id="signTeacherName"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="Glendy Amstrong Taawoeda, S.Pd"
+            />
+          </div>
+
+          <div>
+            <label for="signTeacherNip" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">
+              NIP Guru Mata Pelajaran (Opsional)
+            </label>
+            <input
+              id="signTeacherNip"
+              type="text"
+              oninput="syncSignoffPreview()"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-blue-800 focus:ring-2 focus:ring-blue-800/15 outline-none transition"
+              placeholder="199308212022211005"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Signature Block (Matches Certification Document Structure & Prints Cleanly) -->
+      <div class="signature-section mt-8 pt-4 text-xs sm:text-sm text-slate-900">
+        <div class="flex justify-end mb-4">
+          <div class="w-full sm:w-80 text-center">
+            <p class="font-medium">
+              <span id="outSignPlace">Manado</span>, <span id="outSignDateFormatted">29 Januari 2027</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+          <!-- Left Signatory: Kepala Sekolah -->
+          <div class="text-center">
+            <p class="font-semibold">Mengetahui,</p>
+            <p class="font-bold uppercase tracking-wide mt-0.5">Kepala Sekolah</p>
+            <div class="h-20"></div>
+            <p id="outPrincipalName" class="font-bold underline decoration-slate-800 underline-offset-4">
+              Dra. Jaquelien Dien, M.Pd
+            </p>
+            <p id="outPrincipalNip" class="text-xs mt-1 font-medium text-slate-700">
+              NIP 196711161992032004
+            </p>
+          </div>
+
+          <!-- Right Signatory: Guru Mata Pelajaran -->
+          <div class="text-center">
+            <p class="font-semibold">&nbsp;</p>
+            <p class="font-bold uppercase tracking-wide mt-0.5">Guru Mata Pelajaran</p>
+            <div class="h-20"></div>
+            <p id="outTeacherName" class="font-bold underline decoration-slate-800 underline-offset-4">
+              Glendy Amstrong Taawoeda, S.Pd
+            </p>
+            <p id="outTeacherNip" class="text-xs mt-1 font-medium text-slate-700">
+              NIP 199308212022211005
+            </p>
+          </div>
+        </div>
+
+        <!-- Center Bottom Signatory: Koordinator Pengawas / Pengawas Bina -->
+        <div class="mt-8 flex justify-center">
+          <div class="w-full md:w-1/2 text-center">
+            <p class="font-semibold">Mengetahui,</p>
+            <p class="font-bold leading-snug mt-0.5">
+              Koordinator Pengawas /<br />Pengawas Bina
+            </p>
+            <div class="h-20"></div>
+            <p id="outSupervisorName" class="font-bold underline decoration-slate-800 underline-offset-4">
+              Machson Kantale, S.Pd., M.Pd
+            </p>
+            <p id="outSupervisorNip" class="text-xs mt-1 font-medium text-slate-700">
+              NIP 196905082000121001
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Photo Lightbox Modal -->
+  <div
+    id="photoLightbox"
+    class="no-print fixed inset-0 z-50 hidden bg-navy-950/85 backdrop-blur-xs flex items-center justify-center p-4"
+    onclick="closePhotoLightbox(event)"
+  >
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-navy-900 text-white">
+        <div>
+          <h4 id="lightboxTitle" class="text-sm font-bold">Dokumentasi Pembelajaran</h4>
+          <p id="lightboxSubtitle" class="text-xs text-slate-300"></p>
+        </div>
+        <button
+          type="button"
+          onclick="closePhotoLightbox()"
+          class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white transition"
+          aria-label="Tutup pratinjau foto"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 bg-slate-900 flex items-center justify-center">
+        <img id="lightboxImg" src="" alt="Dokumentasi Jurnal" class="max-h-[70vh] w-auto rounded-lg object-contain" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * E-JURNAL MENGAJAR BULANAN TAHUN 2027 (TA 2026/2027 - SEMESTER GENAP)
+     * SMA NEGERI 4 MANADO
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'SMAN4_MANADO_EJURNAL_2027_GENAP_V1';
+    const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 10 MB strictly enforced
+
+    const SEMESTER_MONTHS = [
+      { key: '2027-01', label: 'Januari 2027', upper: 'JANUARI 2027', defaultSignDate: '2027-01-29' },
+      { key: '2027-02', label: 'Februari 2027', upper: 'FEBRUARI 2027', defaultSignDate: '2027-02-26' },
+      { key: '2027-03', label: 'Maret 2027', upper: 'MARET 2027', defaultSignDate: '2027-03-31' },
+      { key: '2027-04', label: 'April 2027', upper: 'APRIL 2027', defaultSignDate: '2027-04-30' },
+      { key: '2027-05', label: 'Mei 2027', upper: 'MEI 2027', defaultSignDate: '2027-05-31' },
+      { key: '2027-06', label: 'Juni 2027', upper: 'JUNI 2027', defaultSignDate: '2027-06-25' },
+    ];
+
+    const DEFAULT_IDENTITY = {
+      schoolName: 'SMA NEGERI 4 MANADO',
+      teacherName: 'GLENDY AMSTRONG TAAWOEDA, S.Pd',
+      teacherNip: '199308212022211005',
+      subject: 'INFORMATIKA',
+      teacherStatus: 'ASN',
+      academicYear: '2026/2027',
+      semester: 'Semester Genap',
+    };
+
+    const DEFAULT_SIGNATORIES = {
+      principalName: 'Dra. Jaquelien Dien, M.Pd',
+      principalNip: '196711161992032004',
+      supervisorName: 'Machson Kantale, S.Pd., M.Pd',
+      supervisorNip: '196905082000121001',
+      teacherName: 'Glendy Amstrong Taawoeda, S.Pd',
+      teacherNip: '199308212022211005',
+    };
+
+    // Generate clean SVG data placeholder photo for starter sample entries so table is immediately realistic
+    function createSamplePhotoDataUrl(titleText, subText, accentHex = '#1e3a8a') {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="320" fill="url(#bg)"/>
+          <rect x="16" y="16" width="448" height="288" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <rect x="16" y="16" width="448" height="44" rx="12" fill="${accentHex}"/>
+          <text x="32" y="43" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">DOKUMENTASI KBM • SMAN 4 MANADO</text>
+          <circle cx="96" cy="155" r="42" fill="#eff6ff" stroke="${accentHex}" stroke-width="3"/>
+          <path d="M82 162l12-15 10 12 14-18 16 21H82z" fill="${accentHex}"/>
+          <text x="158" y="142" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#0f172a">${escapeXml(titleText.slice(0, 32))}</text>
+          <text x="158" y="166" font-family="Arial, sans-serif" font-size="13" fill="#475569">${escapeXml(subText.slice(0, 36))}</text>
+          <rect x="32" y="226" width="416" height="54" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+          <text x="46" y="250" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e293b">Tahun Ajaran 2026/2027 • Semester Genap (2027)</text>
+          <text x="46" y="268" font-family="Arial, sans-serif" font-size="11" fill="#64748b">Bukti Fisik Laporan Tatap Muka &amp; Kegiatan Akademik</text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function escapeXml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function createInitialState() {
+      const monthsData = {};
+      SEMESTER_MONTHS.forEach((m, idx) => {
+        monthsData[m.key] = {
+          entries: idx === 0 ? [
+            {
+              id: 'seed-jan-1',
+              dateText: 'Senin, 11 Januari 2027',
+              activity: 'Pembukaan Semester Genap & Pengenalan Algoritma Pemrograman',
+              className: 'XI-2',
+              mapelJp: 'Informatika / 3JP',
+              studentTotal: 30,
+              studentActive: 29,
+              studentInactive: '1',
+              problem: '-',
+              notes: 'KBM efektif awal semester genap',
+              photoName: 'dokumentasi-jan-11-2027.svg',
+              photoSize: 2450,
+              photoDataUrl: createSamplePhotoDataUrl(
+                'Algoritma Pemrograman XI-2',
+                'Senin, 11 Januari 2027 • 3JP',
+                '#0f2342'
+              ),
+            },
+            {
+              id: 'seed-jan-2',
+              dateText: 'Rabu, 20 Januari 2027',
+              activity: 'Praktik Dasar Logika & Struktur Kontrol pada Scratch/Python',
+              className: 'XII-5',
+              mapelJp: 'Informatika / 2JP',
+              studentTotal: 32,
+              studentActive: 30,
+              studentInactive: '2',
+              problem: '-',
+              notes: 'Siswa mengerjakan LKPD praktik',
+              photoName: 'dokumentasi-jan-20-2027.svg',
+              photoSize: 2450,
+              photoDataUrl: createSamplePhotoDataUrl(
+                'Praktik Logika & Kontrol XII-5',
+                'Rabu, 20 Januari 2027 • 2JP',
+                '#1d4ed8'
+              ),
+            },
+          ] : [],
+          signoff: {
+            place: 'Manado',
+            date: m.defaultSignDate,
+            principalName: DEFAULT_SIGNATORIES.principalName,
+            principalNip: DEFAULT_SIGNATORIES.principalNip,
+            supervisorName: DEFAULT_SIGNATORIES.supervisorName,
+            supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
+            teacherName: DEFAULT_SIGNATORIES.teacherName,
+            teacherNip: DEFAULT_SIGNATORIES.teacherNip,
+          },
+        };
+      });
+
+      return {
+        activeMonthKey: '2027-01',
+        identity: { ...DEFAULT_IDENTITY },
+        months: monthsData,
+      };
+    }
+
+    let appState = loadAppState();
+    let pendingPhotoData = null; // { name, size, dataUrl }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = createInitialState();
+          persistAppState(initial);
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        const fallback = createInitialState();
+        return {
+          activeMonthKey: parsed.activeMonthKey || fallback.activeMonthKey,
+          identity: { ...DEFAULT_IDENTITY, ...(parsed.identity || {}) },
+          months: { ...fallback.months, ...(parsed.months || {}) },
+        };
+      } catch (err) {
+        console.error('Gagal memuat data dari localStorage:', err);
+        return createInitialState();
+      }
+    }
+
+    function persistAppState(stateToSave = appState) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+        const badge = document.getElementById('storageBadge');
+        if (badge) {
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> Tersimpan Lokal`;
+        }
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+        Swal.fire({
+          icon: 'warning',
+          title: 'Kapasitas Penyimpanan Browser Penuh',
+          text: 'Ukuran foto dokumentasi yang terlalu besar dapat memenuhi kuota penyimpanan lokal browser. Gunakan foto beresolusi wajar (tetap di bawah batas maksimal 10MB).',
+          confirmButtonColor: '#0f2342',
+        });
+      }
+    }
+
+    function getActiveMonthMeta() {
+      return SEMESTER_MONTHS.find((m) => m.key === appState.activeMonthKey) || SEMESTER_MONTHS[0];
+    }
+
+    function getActiveMonthData() {
+      const meta = getActiveMonthMeta();
+      if (!appState.months[meta.key]) {
+        appState.months[meta.key] = {
+          entries: [],
+          signoff: {
+            place: 'Manado',
+            date: meta.defaultSignDate,
+            principalName: DEFAULT_SIGNATORIES.principalName,
+            principalNip: DEFAULT_SIGNATORIES.principalNip,
+            supervisorName: DEFAULT_SIGNATORIES.supervisorName,
+            supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
+            teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
+            teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
+          },
+        };
+      }
+      return appState.months[meta.key];
+    }
+
+    // Initialize UI
+    document.addEventListener('DOMContentLoaded', () => {
+      populateIdentityInputs();
+      renderMonthTabs();
+      loadMonthIntoView();
+    });
+
+    function selectMonth(monthKey) {
+      if (appState.activeMonthKey === monthKey) return;
+      appState.activeMonthKey = monthKey;
+      persistAppState();
+      cancelEditEntry(false);
+      renderMonthTabs();
+      loadMonthIntoView();
+    }
+
+    function renderMonthTabs() {
+      const container = document.getElementById('monthTabs');
+      container.innerHTML = '';
+
+      SEMESTER_MONTHS.forEach((m) => {
+        const isActive = m.key === appState.activeMonthKey;
+        const count = (appState.months[m.key]?.entries || []).length;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectMonth(m.key);
+        btn.className = isActive
+          ? 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-navy-900 text-white shadow-sm border border-navy-900 transition text-left'
+          : 'flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/80 transition text-left';
+
+        btn.innerHTML = `
+          <div>
+            <div class="text-xs sm:text-sm font-bold">${m.label.split(' ')[0]}</div>
+            <div class="text-[11px] ${isActive ? 'text-amber-300' : 'text-slate-400'}">2027 • Genap</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${
+            isActive ? 'bg-amber-400 text-navy-950' : 'bg-white text-slate-700 border border-slate-200'
+          }">${count}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function populateIdentityInputs() {
+      document.getElementById('idSchoolName').value = appState.identity.schoolName;
+      document.getElementById('idTeacherName').value = appState.identity.teacherName;
+      document.getElementById('idTeacherNip').value = appState.identity.teacherNip;
+      document.getElementById('idSubject').value = appState.identity.subject;
+      document.getElementById('idTeacherStatus').value = appState.identity.teacherStatus;
+    }
+
+    function saveIdentityInfo() {
+      const schoolName = document.getElementById('idSchoolName').value.trim();
+      const teacherName = document.getElementById('idTeacherName').value.trim();
+      const teacherNip = document.getElementById('idTeacherNip').value.trim();
+      const subject = document.getElementById('idSubject').value.trim();
+      const teacherStatus = document.getElementById('idTeacherStatus').value;
+
+      if (!schoolName || !teacherName || !subject) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Identitas Belum Lengkap',
+          text: 'Nama Sekolah, Nama Guru, dan Mata Pelajaran wajib diisi.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      appState.identity = {
+        ...appState.identity,
+        schoolName,
+        teacherName,
+        teacherNip,
+        subject,
+        teacherStatus,
+      };
+
+      // Sync teacher name & NIP in active month signoff if still matching previous/default
+      const monthData = getActiveMonthData();
+      if (!monthData.signoff.teacherName) {
+        monthData.signoff.teacherName = teacherName;
+        monthData.signoff.teacherNip = teacherNip;
+        document.getElementById('signTeacherName').value = teacherName;
+        document.getElementById('signTeacherNip').value = teacherNip;
+      }
+
+      persistAppState();
+      syncIdentityDisplay();
+      syncSignoffPreview();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Identitas Tersimpan',
+        text: 'Data identitas sekolah dan guru mata pelajaran berhasil diperbarui.',
+        timer: 1800,
+        showConfirmButton: false,
+      });
+    }
+
+    function syncIdentityDisplay() {
+      const meta = getActiveMonthMeta();
+      document.getElementById('activePeriodLabel').textContent = `${meta.label} (TA 2026/2027 Genap)`;
+      document.getElementById('signoffMonthTitle').textContent = meta.label;
+
+      document.getElementById('repSchoolName').textContent = appState.identity.schoolName || '-';
+      document.getElementById('repTeacherName').textContent = appState.identity.teacherName || '-';
+      document.getElementById('repTeacherNip').textContent = appState.identity.teacherNip || '-';
+      document.getElementById('repSubject').textContent = appState.identity.subject || '-';
+      document.getElementById('repTeacherStatus').textContent = appState.identity.teacherStatus || '-';
+      document.getElementById('repMonthYear').textContent = meta.upper;
+    }
+
+    function loadMonthIntoView() {
+      syncIdentityDisplay();
+      const monthData = getActiveMonthData();
+
+      // Load signoff inputs
+      const s = monthData.signoff;
+      document.getElementById('signPlace').value = s.place || 'Manado';
+      document.getElementById('signDate').value = s.date || getActiveMonthMeta().defaultSignDate;
+      document.getElementById('signPrincipalName').value = s.principalName || '';
+      document.getElementById('signPrincipalNip').value = s.principalNip || '';
+      document.getElementById('signSupervisorName').value = s.supervisorName || '';
+      document.getElementById('signSupervisorNip').value = s.supervisorNip || '';
+      document.getElementById('signTeacherName').value = s.teacherName || appState.identity.teacherName || '';
+      document.getElementById('signTeacherNip').value = s.teacherNip || appState.identity.teacherNip || '';
+
+      syncSignoffPreview();
+      renderJournalTable();
+      updateStatistics();
+    }
+
+    // Student count auto helper
+    function recalculateStudentAbsence() {
+      const totalVal = document.getElementById('studentTotal').value;
+      const activeVal = document.getElementById('studentActive').value;
+      const inactiveInput = document.getElementById('studentInactive');
+
+      if (totalVal !== '' && activeVal !== '') {
+        const total = Math.max(0, parseInt(totalVal, 10) || 0);
+        const active = Math.max(0, parseInt(activeVal, 10) || 0);
+        if (active > total) {
+          inactiveInput.value = '0';
+        } else {
+          const diff = total - active;
+          inactiveInput.value = diff === 0 ? '-' : String(diff);
+        }
+      }
+    }
+
+    // Photo Validation & Handling (Strict 10MB limit)
+    function handlePhotoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+      if (!allowedTypes.includes(file.type)) {
+        event.target.value = '';
+        pendingPhotoData = null;
+        hidePhotoPreview();
+        Swal.fire({
+          icon: 'error',
+          title: 'Format Foto Tidak Didukung',
+          text: 'Harap unggah file gambar berformat JPG, JPEG, PNG, atau WEBP.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      if (file.size > MAX_PHOTO_BYTES) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        event.target.value = '';
+        pendingPhotoData = null;
+        hidePhotoPreview();
+        Swal.fire({
+          icon: 'error',
+          title: 'Ukuran Foto Melebihi Batas (Maksimal 10 MB)',
+          html: `File <b>${escapeHtml(file.name)}</b> berukuran <b>${sizeMb} MB</b>.<br/>Batas maksimal unggahan per jurnal adalah <b>10.00 MB</b>.`,
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        pendingPhotoData = {
+          name: file.name,
+          size: file.size,
+          dataUrl: loadEvent.target.result,
+        };
+        showPhotoPreview(pendingPhotoData);
+      };
+      reader.onerror = function () {
+        event.target.value = '';
+        pendingPhotoData = null;
+        hidePhotoPreview();
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Membaca File Foto',
+          text: 'Terjadi kesalahan saat membaca file gambar. Silakan coba lagi.',
+          confirmButtonColor: '#0f2342',
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showPhotoPreview(photoObj) {
+      const container = document.getElementById('photoPreviewContainer');
+      const img = document.getElementById('photoPreviewImg');
+      const nameEl = document.getElementById('photoPreviewName');
+      const metaEl = document.getElementById('photoPreviewMeta');
+
+      img.src = photoObj.dataUrl;
+      nameEl.textContent = photoObj.name;
+      const mb = (photoObj.size / (1024 * 1024)).toFixed(2);
+      metaEl.textContent = `Ukuran: ${mb} MB (Maks. 10 MB) • Terlampir`;
+      container.classList.remove('hidden');
+    }
+
+    function hidePhotoPreview() {
+      document.getElementById('photoPreviewContainer').classList.add('hidden');
+      document.getElementById('photoPreviewImg').src = '';
+    }
+
+    function clearPhotoSelection() {
+      document.getElementById('entryPhotoInput').value = '';
+      pendingPhotoData = null;
+      hidePhotoPreview();
+    }
+
+    function handleJournalSubmit(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('editEntryId').value.trim();
+      const dateText = document.getElementById('entryDateText').value.trim();
+      const activity = document.getElementById('entryActivity').value.trim();
+      const className = document.getElementById('entryClass').value.trim();
+      const mapelJp = document.getElementById('entryMapelJp').value.trim();
+      const totalRaw = document.getElementById('studentTotal').value;
+      const activeRaw = document.getElementById('studentActive').value;
+      const inactiveRaw = document.getElementById('studentInactive').value.trim();
+      const problem = document.getElementById('entryProblem').value.trim() || '-';
+      const notes = document.getElementById('entryNotes').value.trim() || '-';
+
+      if (!dateText || !activity) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Data Wajib Belum Lengkap',
+          text: 'Mohon isi kolom Hari/Tanggal dan KD/Materi/Kegiatan terlebih dahulu.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      const monthData = getActiveMonthData();
+      const existingEntry = editId ? monthData.entries.find((e) => e.id === editId) : null;
+
+      // Enforce 1 photo mandatory per journal entry
+      const finalPhoto = pendingPhotoData || (existingEntry ? {
+        name: existingEntry.photoName,
+        size: existingEntry.photoSize,
+        dataUrl: existingEntry.photoDataUrl,
+      } : null);
+
+      if (!finalPhoto || !finalPhoto.dataUrl) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Foto Dokumentasi Wajib Diunggah',
+          text: 'Setiap baris jurnal wajib memiliki 1 foto dokumentasi pembelajaran (maksimal 10 MB).',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      if (finalPhoto.size > MAX_PHOTO_BYTES) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Foto Melebihi 10 MB',
+          text: 'Ukuran file foto melebihi batas maksimal 10 MB.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      const studentTotal = totalRaw === '' ? '' : Math.max(0, parseInt(totalRaw, 10) || 0);
+      const studentActive = activeRaw === '' ? '' : Math.max(0, parseInt(activeRaw, 10) || 0);
+      let studentInactive = inactiveRaw;
+
+      if (studentInactive === '' && studentTotal !== '' && studentActive !== '') {
+        const diff = Math.max(0, studentTotal - studentActive);
+        studentInactive = diff === 0 ? '-' : String(diff);
+      }
+
+      const entryPayload = {
+        id: existingEntry ? existingEntry.id : `jrn-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        dateText,
+        activity,
+        className,
+        mapelJp,
+        studentTotal,
+        studentActive,
+        studentInactive,
+        problem,
+        notes,
+        photoName: finalPhoto.name,
+        photoSize: finalPhoto.size,
+        photoDataUrl: finalPhoto.dataUrl,
+      };
+
+      if (existingEntry) {
+        monthData.entries = monthData.entries.map((item) =>
+          item.id === existingEntry.id ? entryPayload : item
+        );
+        persistAppState();
+        cancelEditEntry(false);
+        renderJournalTable();
+        renderMonthTabs();
+        updateStatistics();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Jurnal Diperbarui',
+          text: 'Perubahan baris jurnal dan foto dokumentasi telah disimpan.',
+          timer: 1700,
+          showConfirmButton: false,
+        });
+      } else {
+        monthData.entries.push(entryPayload);
+        persistAppState();
+        resetJournalFormFields();
+        renderJournalTable();
+        renderMonthTabs();
+        updateStatistics();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Jurnal Berhasil Ditambahkan',
+          text: 'Baris jurnal beserta foto dokumentasi telah masuk ke laporan bulan aktif.',
+          timer: 1700,
+          showConfirmButton: false,
+        });
+      }
+    }
+
+    function startEditEntry(entryId) {
+      const monthData = getActiveMonthData();
+      const entry = monthData.entries.find((e) => e.id === entryId);
+      if (!entry) return;
+
+      document.getElementById('editEntryId').value = entry.id;
+      document.getElementById('entryDateText').value = entry.dateText;
+      document.getElementById('entryActivity').value = entry.activity;
+      document.getElementById('entryClass').value = entry.className || '';
+      document.getElementById('entryMapelJp').value = entry.mapelJp || '';
+      document.getElementById('studentTotal').value = entry.studentTotal === '' ? '' : entry.studentTotal;
+      document.getElementById('studentActive').value = entry.studentActive === '' ? '' : entry.studentActive;
+      document.getElementById('studentInactive').value = entry.studentInactive || '';
+      document.getElementById('entryProblem').value = entry.problem || '';
+      document.getElementById('entryNotes').value = entry.notes || '';
+      document.getElementById('entryPhotoInput').value = '';
+
+      pendingPhotoData = null;
+      showPhotoPreview({
+        name: entry.photoName || 'dokumentasi-tersimpan.jpg',
+        size: entry.photoSize || 0,
+        dataUrl: entry.photoDataUrl,
+      });
+
+      document.getElementById('entryFormTitle').textContent = '2. Edit Baris Jurnal Mengajar Bulanan';
+      document.getElementById('submitBtnText').textContent = 'Simpan Perubahan Jurnal';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+
+      document.getElementById('journalForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditEntry(resetFields = true) {
+      document.getElementById('editEntryId').value = '';
+      document.getElementById('entryFormTitle').textContent = '2. Input Baris Jurnal Mengajar Bulanan';
+      document.getElementById('submitBtnText').textContent = 'Tambah ke Jurnal Bulan Ini';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      if (resetFields) {
+        resetJournalFormFields();
+      }
+    }
+
+    function resetJournalFormFields() {
+      document.getElementById('editEntryId').value = '';
+      document.getElementById('journalForm').reset();
+      pendingPhotoData = null;
+      hidePhotoPreview();
+    }
+
+    function deleteEntry(entryId) {
+      const monthData = getActiveMonthData();
+      const entry = monthData.entries.find((e) => e.id === entryId);
+      if (!entry) return;
+
+      Swal.fire({
+        icon: 'warning',
+        title: 'Hapus Baris Jurnal?',
+        html: `Apakah Anda yakin ingin menghapus kegiatan <b>${escapeHtml(entry.activity)}</b> (${escapeHtml(entry.dateText)})?`,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#be123c',
+        cancelButtonColor: '#64748b',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          monthData.entries = monthData.entries.filter((e) => e.id !== entryId);
+          persistAppState();
+          renderJournalTable();
+          renderMonthTabs();
+          updateStatistics();
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Terhapus',
+            text: 'Baris jurnal telah dihapus dari laporan bulan ini.',
+            timer: 1500,
+            showConfirmButton: false,
+          });
+        }
+      });
+    }
+
+    function renderJournalTable() {
+      const tbody = document.getElementById('journalTableBody');
+      const monthData = getActiveMonthData();
+      const entries = monthData.entries || [];
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="12" class="text-center py-8 text-slate-500 italic">
+              Belum ada data jurnal mengajar pada bulan <b>${escapeHtml(getActiveMonthMeta().label)}</b>. Silakan tambahkan entri jurnal melalui form di atas.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = entries.map((entry, idx) => {
+        const totalDisplay = entry.studentTotal === '' ? '-' : entry.studentTotal;
+        const activeDisplay = entry.studentActive === '' ? '-' : entry.studentActive;
+        const inactiveDisplay = entry.studentInactive === '' ? '-' : entry.studentInactive;
+
+        return `
+          <tr>
+            <td class="text-center font-semibold">${idx + 1}</td>
+            <td class="font-medium whitespace-nowrap">${escapeHtml(entry.dateText)}</td>
+            <td class="font-medium text-slate-900">${escapeHtml(entry.activity)}</td>
+            <td class="text-center">${escapeHtml(entry.className || '-')}</td>
+            <td class="text-center">${escapeHtml(entry.mapelJp || '-')}</td>
+            <td class="text-center">${escapeHtml(String(totalDisplay))}</td>
+            <td class="text-center">${escapeHtml(String(activeDisplay))}</td>
+            <td class="text-center">${escapeHtml(String(inactiveDisplay))}</td>
+            <td>${escapeHtml(entry.problem || '-')}</td>
+            <td class="text-center">
+              ${
+                entry.photoDataUrl
+                  ? `<img
+                      src="${entry.photoDataUrl}"
+                      alt="Dokumentasi ${escapeHtml(entry.activity)}"
+                      onclick="openPhotoLightbox('${escapeAttr(entry.id)}')"
+                      class="doc-photo-thumb w-24 h-16 object-cover rounded-md mx-auto border border-slate-300 cursor-pointer hover:opacity-90 transition"
+                      title="Klik untuk memperbesar foto"
+                    />`
+                  : `<span class="text-rose-600 font-semibold">Tidak ada foto</span>`
+              }
+            </td>
+            <td>${escapeHtml(entry.notes || '-')}</td>
+            <td class="text-center no-print">
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="startEditEntry('${escapeAttr(entry.id)}')"
+                  class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition"
+                  title="Edit Baris"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteEntry('${escapeAttr(entry.id)}')"
+                  class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                  title="Hapus Baris"
+                >
+                  Hapus
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateStatistics() {
+      const monthData = getActiveMonthData();
+      const entries = monthData.entries || [];
+
+      const totalEntries = entries.length;
+      let totalJp = 0;
+      let sumTotalStudents = 0;
+      let sumActiveStudents = 0;
+      let photoCount = 0;
+
+      entries.forEach((e) => {
+        if (e.photoDataUrl) photoCount += 1;
+
+        // Extract JP numbers such as "3JP" or "/ 2 JP"
+        const jpMatches = String(e.mapelJp || '').match(/(\d+)\s*JP/i);
+        if (jpMatches && jpMatches[1]) {
+          totalJp += parseInt(jpMatches[1], 10);
+        }
+
+        const tot = parseInt(e.studentTotal, 10);
+        const act = parseInt(e.studentActive, 10);
+        if (!Number.isNaN(tot) && tot > 0 && !Number.isNaN(act)) {
+          sumTotalStudents += tot;
+          sumActiveStudents += Math.min(tot, Math.max(0, act));
+        }
+      });
+
+      const avgAttendance = sumTotalStudents > 0
+        ? `${Math.round((sumActiveStudents / sumTotalStudents) * 100)}%`
+        : '-';
+
+      document.getElementById('statTotalEntries').textContent = String(totalEntries);
+      document.getElementById('statTotalJp').textContent = `${totalJp} JP`;
+      document.getElementById('statAvgAttendance').textContent = avgAttendance;
+      document.getElementById('statPhotoCount').textContent = `${photoCount} / ${totalEntries}`;
+    }
+
+    // End-of-Month Signatories Sync & Save
+    function syncSignoffPreview() {
+      const place = document.getElementById('signPlace').value.trim() || 'Manado';
+      const dateRaw = document.getElementById('signDate').value;
+      const principalName = document.getElementById('signPrincipalName').value.trim() || '-';
+      const principalNip = document.getElementById('signPrincipalNip').value.trim();
+      const supervisorName = document.getElementById('signSupervisorName').value.trim() || '-';
+      const supervisorNip = document.getElementById('signSupervisorNip').value.trim();
+      const teacherName = document.getElementById('signTeacherName').value.trim() || '-';
+      const teacherNip = document.getElementById('signTeacherNip').value.trim();
+
+      document.getElementById('outSignPlace').textContent = place;
+      document.getElementById('outSignDateFormatted').textContent = formatIndonesianDate(dateRaw);
+
+      document.getElementById('outPrincipalName').textContent = principalName;
+      document.getElementById('outPrincipalNip').textContent = principalNip ? `NIP ${principalNip}` : '';
+
+      document.getElementById('outSupervisorName').textContent = supervisorName;
+      document.getElementById('outSupervisorNip').textContent = supervisorNip ? `NIP ${supervisorNip}` : '';
+
+      document.getElementById('outTeacherName').textContent = teacherName;
+      document.getElementById('outTeacherNip').textContent = teacherNip ? `NIP ${teacherNip}` : '';
+    }
+
+    function saveSignoffData() {
+      const monthData = getActiveMonthData();
+      const place = document.getElementById('signPlace').value.trim();
+      const date = document.getElementById('signDate').value.trim();
+      const principalName = document.getElementById('signPrincipalName').value.trim();
+      const principalNip = document.getElementById('signPrincipalNip').value.trim();
+      const supervisorName = document.getElementById('signSupervisorName').value.trim();
+      const supervisorNip = document.getElementById('signSupervisorNip').value.trim();
+      const teacherName = document.getElementById('signTeacherName').value.trim();
+      const teacherNip = document.getElementById('signTeacherNip').value.trim();
+
+      if (!place || !date || !principalName || !supervisorName || !teacherName) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Data Pengesahan Belum Lengkap',
+          text: 'Pastikan Tempat, Tanggal, Nama Kepala Sekolah, Nama Koordinator Pengawas, dan Nama Guru Mata Pelajaran telah terisi.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      monthData.signoff = {
+        place,
+        date,
+        principalName,
+        principalNip,
+        supervisorName,
+        supervisorNip,
+        teacherName,
+        teacherNip,
+      };
+
+      persistAppState();
+      syncSignoffPreview();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Pengesahan Akhir Bulan Tersimpan',
+        text: `Blok pengesahan untuk ${getActiveMonthMeta().label} berhasil diperbarui dan siap dicetak.`,
+        timer: 1800,
+        showConfirmButton: false,
+      });
+    }
+
+    function formatIndonesianDate(isoDateStr) {
+      if (!isoDateStr) return '.................... 2027';
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      const year = parseInt(parts[0], 10);
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const monthsId = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      if (Number.isNaN(day) || !monthsId[monthIdx]) return isoDateStr;
+      return `${day} ${monthsId[monthIdx]} ${year}`;
+    }
+
+    // Photo Lightbox
+    function openPhotoLightbox(entryId) {
+      const monthData = getActiveMonthData();
+      const entry = monthData.entries.find((e) => e.id === entryId);
+      if (!entry || !entry.photoDataUrl) return;
+
+      document.getElementById('lightboxImg').src = entry.photoDataUrl;
+      document.getElementById('lightboxTitle').textContent = entry.activity || 'Dokumentasi Pembelajaran';
+      document.getElementById('lightboxSubtitle').textContent = `${entry.dateText} • ${entry.photoName || 'Foto Bukti'}`;
+      document.getElementById('photoLightbox').classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photoLightbox').classList.add('hidden');
+      document.getElementById('lightboxImg').src = '';
+    }
+
+    // Print / Save PDF Handler
+    function handlePrintReport() {
+      const monthData = getActiveMonthData();
+      const meta = getActiveMonthMeta();
+
+      if (!monthData.entries || monthData.entries.length === 0) {
+        Swal.fire({
+          icon: 'info',
+          title: 'Jurnal Bulan Ini Masih Kosong',
+          text: `Belum ada baris jurnal pada ${meta.label}. Anda tetap dapat mencetak format kosong atau menambahkan data terlebih dahulu.`,
+          showCancelButton: true,
+          confirmButtonText: 'Tetap Cetak',
+          cancelButtonText: 'Batal',
+          confirmButtonColor: '#0f2342',
+        }).then((res) => {
+          if (res.isConfirmed) {
+            window.print();
+          }
+        });
+        return;
+      }
+
+      window.print();
+    }
+
+    // Export Current Month Data as JSON Backup
+    function exportMonthJson() {
+      const meta = getActiveMonthMeta();
+      const monthData = getActiveMonthData();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        school: appState.identity.schoolName,
+        academicYear: '2026/2027',
+        semester: 'Genap',
+        month: meta.label,
+        identity: appState.identity,
+        data: monthData,
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Jurnal_Mengajar_${meta.key}_SMAN4_Manado.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Backup JSON Diunduh',
+        text: `Arsip data ${meta.label} berhasil diunduh.`,
+        timer: 1600,
+        showConfirmButton: false,
+      });
+    }
+
+    // Reset Active Month Data
+    function resetActiveMonthData() {
+      const meta = getActiveMonthMeta();
+      Swal.fire({
+        icon: 'warning',
+        title: `Reset Data ${meta.label}?`,
+        text: `Seluruh baris jurnal pada ${meta.label} akan dikosongkan dan pengesahan dikembalikan ke standar.`,
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Reset Bulan Ini',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#be123c',
+        cancelButtonColor: '#64748b',
+      }).then((res) => {
+        if (res.isConfirmed) {
+          appState.months[meta.key] = {
+            entries: [],
+            signoff: {
+              place: 'Manado',
+              date: meta.defaultSignDate,
+              principalName: DEFAULT_SIGNATORIES.principalName,
+              principalNip: DEFAULT_SIGNATORIES.principalNip,
+              supervisorName: DEFAULT_SIGNATORIES.supervisorName,
+              supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
+              teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
+              teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
+            },
+          };
+          persistAppState();
+          cancelEditEntry(true);
+          renderMonthTabs();
+          loadMonthIntoView();
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Bulan Direset',
+            text: `Data ${meta.label} telah berhasil direset.`,
+            timer: 1500,
+            showConfirmButton: false,
+          });
+        }
+      });
+    }
+
+    // TU Administration Guideline Modal
+    function openPhotoModalGuide() {
+      Swal.fire({
+        icon: 'info',
+        title: 'Ketentuan Administrasi TU & Unggah Foto',
+        html: `
+          <div class="text-left text-sm space-y-2.5 text-slate-700">
+            <p>1. <b>Periode Aktif:</b> Laporan Jurnal Mengajar Tahun 2027 (Tahun Ajaran 2026/2027, Semester Genap — Januari s.d. Juni 2027).</p>
+            <p>2. <b>Dokumentasi Foto:</b> Setiap baris jurnal <b>wajib memuat 1 foto</b> bukti kegiatan/pembelajaran dengan ukuran maksimal <b>10 MB</b>.</p>
+            <p>3. <b>Pengesahan Akhir Bulan:</b> Isi Tempat, Tanggal, Nama Kepala Sekolah, Nama Koordinator Pengawas / Pengawas Bina, dan Nama Guru Mata Pelajaran sebelum mencetak.</p>
+            <p>4. <b>Cetak / PDF:</b> Gunakan tombol <b>Cetak / Simpan PDF</b> untuk mencetak laporan resmi dengan orientasi lanskap dan tata letak tanda tangan tiga pihak.</p>
+          </div>
+        `,
+        confirmButtonText: 'Mengerti',
+        confirmButtonColor: '#0f2342',
+      });
+    }
+
+    // HTML & Attribute Escaping Helpers
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str = '') {
+      return String(str).replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
