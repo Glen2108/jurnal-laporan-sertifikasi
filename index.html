@@ -39,10 +39,15 @@
   <!-- SweetAlert2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-  <!-- Firebase Modular SDK (v11.6.1) for Real-Time Cloud Firestore Sync -->
+  <!-- Firebase Modular SDK (v11.6.1) for Real-Time Cloud Firestore Sync & Email/Password Auth -->
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       doc,
@@ -55,16 +60,39 @@
 
     const COLLECTION_ROOT = 'sman4_manado_ejurnal_realtime_v1';
 
-    // Expose Firebase Cloud Firestore Real-Time helpers to main application script
+    // Expose Firebase Cloud Firestore Real-Time & Auth helpers to main application script
     window.FirebaseCloudBridge = {
-      async connectAndSignIn(firebaseConfig) {
+      getFirebaseInstances(firebaseConfig) {
         const appName = 'sman4-ejurnal-cloud';
         const existing = getApps().find((a) => a.name === appName);
         const app = existing ? getApp(appName) : initializeApp(firebaseConfig, appName);
         const auth = getAuth(app);
         const db = getFirestore(app);
+        return { app, auth, db };
+      },
+
+      observeAuthState(firebaseConfig, callback) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        return onAuthStateChanged(auth, (user) => {
+          callback(user);
+        });
+      },
+
+      async loginWithEmail(firebaseConfig, email, password) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        const credential = await signInWithEmailAndPassword(auth, email, password);
+        return credential.user;
+      },
+
+      async logoutUser(firebaseConfig) {
+        const { auth } = this.getFirebaseInstances(firebaseConfig);
+        await signOut(auth);
+      },
+
+      async connectAndSignIn(firebaseConfig) {
+        const { app, auth, db } = this.getFirebaseInstances(firebaseConfig);
         if (!auth.currentUser) {
-          await signInAnonymously(auth);
+          throw new Error('Sesi login tidak aktif. Silakan masuk terlebih dahulu menggunakan Email & Password.');
         }
         return { app, auth, db };
       },
@@ -190,66 +218,151 @@
         margin: 10mm 10mm 12mm 10mm;
       }
 
-  <!-- Firebase Modular SDK (v11.6.1) for Real-Time Cloud Firestore Sync & Email/Password Auth -->
-  <script type="module">
-    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      onSnapshot,
-      collection,
-      deleteDoc
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+        font-size: 9pt !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
 
-    const COLLECTION_ROOT = 'sman4_manado_ejurnal_realtime_v1';
+      .no-print {
+        display: none !important;
+      }
 
-    // Expose Firebase Cloud Firestore Real-Time & Auth helpers to main application script
-    window.FirebaseCloudBridge = {
-      getFirebaseInstances(firebaseConfig) {
-        const appName = 'sman4-ejurnal-cloud';
-        const existing = getApps().find((a) => a.name === appName);
-        const app = existing ? getApp(appName) : initializeApp(firebaseConfig, appName);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        return { app, auth, db };
-      },
+      .print-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
 
-      observeAuthState(firebaseConfig, callback) {
-        const { auth } = this.getFirebaseInstances(firebaseConfig);
-        return onAuthStateChanged(auth, (user) => {
-          callback(user);
-        });
-      },
+      .report-card {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+      }
 
-      async loginWithEmail(firebaseConfig, email, password) {
-        const { auth } = this.getFirebaseInstances(firebaseConfig);
-        const credential = await signInWithEmailAndPassword(auth, email, password);
-        return credential.user;
-      },
+      .doc-header-block {
+        border-bottom: none !important;
+        padding-bottom: 4px !important;
+        margin-bottom: 8px !important;
+      }
 
-      async logoutUser(firebaseConfig) {
-        const { auth } = this.getFirebaseInstances(firebaseConfig);
-        await signOut(auth);
-      },
+      .doc-header-sub {
+        display: none !important;
+      }
 
-      async connectAndSignIn(firebaseConfig) {
-        const { app, auth, db } = this.getFirebaseInstances(firebaseConfig);
-        if (!auth.currentUser) {
-          throw new Error('Sesi login tidak aktif. Silakan masuk terlebih dahulu menggunakan Email & Password.');
-        }
-        return { app, auth, db };
-      },
+      .doc-header-title {
+        font-size: 12pt !important;
+        font-weight: 700 !important;
+        color: #000000 !important;
+        letter-spacing: 0.02em !important;
+      }
 
-      async saveSharedMeta(firebaseConfig, metaPayload) {
-// ... existing code ... -->
+      .doc-meta-box {
+        display: block !important;
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin-bottom: 8px !important;
+        font-size: 9.5pt !important;
+        line-height: 1.35 !important;
+      }
+
+      .doc-meta-box > div {
+        display: block !important;
+        margin: 0 !important;
+      }
+
+      .doc-meta-box .grid {
+        display: flex !important;
+        align-items: baseline !important;
+        gap: 0 !important;
+        margin-bottom: 1px !important;
+      }
+
+      .doc-meta-box .col-span-5 {
+        width: 145px !important;
+        min-width: 145px !important;
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .doc-meta-box .col-span-7 {
+        flex: 1 !important;
+        color: #000000 !important;
+        font-weight: 600 !important;
+      }
+
+      .report-table th,
+      .report-table td {
+        border: 1px solid #000000 !important;
+        padding: 4px 5px !important;
+        font-size: 8.5pt !important;
+        color: #000000 !important;
+      }
+
+      .report-table thead th {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-weight: 700 !important;
+      }
+
+      .report-table tbody tr {
+        background-color: #ffffff !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .journal-thumb {
+        width: 96px !important;
+        height: 62px !important;
+        object-fit: cover !important;
+        border: none !important;
+        border-radius: 0 !important;
+      }
+
+      .signature-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-top: 14px !important;
+        padding-top: 4px !important;
+        font-size: 9.5pt !important;
+        color: #000000 !important;
+      }
+
+      .sign-place-row {
+        display: flex !important;
+        justify-content: flex-end !important;
+        margin-bottom: 4px !important;
+      }
+
+      .sign-place-row > div {
+        width: 44% !important;
+        text-align: center !important;
+      }
+
+      .sign-top-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 24px !important;
+      }
+
+      .sign-space {
+        height: 56px !important;
+      }
+
+      .sign-bottom-row {
+        margin-top: 14px !important;
+      }
+    }
+  </style>
+</head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-blue-900 selection:text-white">
 
   <!-- Firebase Authentication Gate Overlay (Blocks access until authenticated via Email & Password) -->
@@ -1745,7 +1858,952 @@
     }
 
     function loadFirebaseConfig() {
-// ... existing code ... -->
+      try {
+        const raw = localStorage.getItem(FIREBASE_CONFIG_KEY);
+        if (!raw) return { ...EMBEDDED_FIREBASE_CONFIG };
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.apiKey && parsed.projectId) {
+          return { ...EMBEDDED_FIREBASE_CONFIG, ...parsed };
+        }
+      } catch (err) {
+        console.error('Gagal membaca konfigurasi Firebase:', err);
+      }
+      return { ...EMBEDDED_FIREBASE_CONFIG };
+    }
+
+    function populateFirebaseInputs() {
+      const cfg = firebaseConfigState || EMBEDDED_FIREBASE_CONFIG;
+      const map = {
+        fbApiKey: cfg.apiKey || '',
+        fbAuthDomain: cfg.authDomain || '',
+        fbProjectId: cfg.projectId || '',
+        fbStorageBucket: cfg.storageBucket || '',
+        fbMessagingSenderId: cfg.messagingSenderId || '',
+        fbAppId: cfg.appId || '',
+      };
+      Object.entries(map).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+    }
+
+    function toggleFirebasePanel() {
+      const panel = document.getElementById('firebaseCloudPanel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function saveFirebaseConfigFromForm() {
+      const apiKey = document.getElementById('fbApiKey').value.trim();
+      const authDomain = document.getElementById('fbAuthDomain').value.trim();
+      const projectId = document.getElementById('fbProjectId').value.trim();
+      const storageBucket = document.getElementById('fbStorageBucket').value.trim();
+      const messagingSenderId = document.getElementById('fbMessagingSenderId').value.trim();
+      const appId = document.getElementById('fbAppId').value.trim();
+
+      if (!apiKey || !projectId) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Konfigurasi Belum Lengkap',
+          text: 'Minimal kolom apiKey dan projectId wajib diisi.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      firebaseConfigState = { apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId };
+      localStorage.setItem(FIREBASE_CONFIG_KEY, JSON.stringify(firebaseConfigState));
+      Swal.fire({
+        icon: 'success',
+        title: 'Konfigurasi Firebase Disimpan',
+        text: 'Memulai ulang koneksi real-time dengan konfigurasi terbaru.',
+        timer: 1500,
+        showConfirmButton: false,
+      });
+      if (currentAuthenticatedUser) startRealtimeListeners();
+    }
+
+    function clearFirebaseConfig() {
+      localStorage.removeItem(FIREBASE_CONFIG_KEY);
+      firebaseConfigState = { ...EMBEDDED_FIREBASE_CONFIG };
+      populateFirebaseInputs();
+      Swal.fire({
+        icon: 'info',
+        title: 'Konfigurasi Kembali ke Bawaan',
+        text: 'Menggunakan konfigurasi proyek jurnal-laporan-sertifikasi.',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    }
+
+    function updateCloudBadgeStatus(connected, labelText) {
+      isCloudConnected = connected;
+      const badge = document.getElementById('cloudBadge');
+      if (!badge) return;
+      if (connected) {
+        badge.className = 'text-xs text-emerald-200 flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span> ${escapeHtml(labelText || 'Real-Time Aktif')}`;
+      } else {
+        badge.className = 'text-xs text-amber-200 flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/30';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> ${escapeHtml(labelText || 'Mode Lokal')}`;
+      }
+    }
+
+    async function startRealtimeListeners() {
+      if (!window.FirebaseCloudBridge || !currentAuthenticatedUser) return;
+
+      if (typeof unsubscribeMetaListener === 'function') {
+        unsubscribeMetaListener();
+        unsubscribeMetaListener = null;
+      }
+      if (typeof unsubscribeEntriesListener === 'function') {
+        unsubscribeEntriesListener();
+        unsubscribeEntriesListener = null;
+      }
+
+      try {
+        unsubscribeMetaListener = await window.FirebaseCloudBridge.subscribeSharedMeta(
+          firebaseConfigState,
+          (remoteMeta) => {
+            updateCloudBadgeStatus(true, 'Real-Time Aktif');
+            if (!remoteMeta) return;
+            if (remoteMeta.identity) {
+              appState.identity = { ...appState.identity, ...remoteMeta.identity };
+              populateIdentityInputs();
+            }
+            if (remoteMeta.signoffs && typeof remoteMeta.signoffs === 'object') {
+              Object.keys(remoteMeta.signoffs).forEach((mKey) => {
+                if (!appState.months[mKey]) {
+                  appState.months[mKey] = { entries: [], signoff: { ...DEFAULT_SIGNATORIES, place: 'Manado', date: `${mKey}-28` } };
+                }
+                appState.months[mKey].signoff = {
+                  ...appState.months[mKey].signoff,
+                  ...remoteMeta.signoffs[mKey],
+                };
+              });
+            }
+            persistAppState();
+            renderMonthTabs();
+            loadMonthIntoView();
+          },
+          (err) => {
+            console.warn('Listener metadata Firestore:', err);
+            updateCloudBadgeStatus(false, 'Koneksi Cloud Terbatas');
+          }
+        );
+
+        const activeKey = getActiveMonthMeta().key;
+        unsubscribeEntriesListener = await window.FirebaseCloudBridge.subscribeMonthEntries(
+          firebaseConfigState,
+          activeKey,
+          (remoteEntries) => {
+            updateCloudBadgeStatus(true, 'Real-Time Aktif');
+            const mData = getActiveMonthData();
+            mData.entries = remoteEntries;
+            persistAppState();
+            renderMonthTabs();
+            renderJournalTable();
+            updateMonthlyStats();
+          },
+          (err) => {
+            console.warn('Listener entri Firestore:', err);
+            updateCloudBadgeStatus(false, 'Cek Rules Firestore');
+          }
+        );
+      } catch (err) {
+        console.error('Gagal memulai listener real-time:', err);
+        updateCloudBadgeStatus(false, 'Offline / Lokal');
+      }
+    }
+
+    async function pushSharedMetaToCloud() {
+      if (!window.FirebaseCloudBridge || !currentAuthenticatedUser) return;
+      try {
+        const signoffs = {};
+        Object.keys(appState.months).forEach((k) => {
+          signoffs[k] = appState.months[k].signoff;
+        });
+        await window.FirebaseCloudBridge.saveSharedMeta(firebaseConfigState, {
+          identity: appState.identity,
+          signoffs,
+          updatedAt: Date.now(),
+          updatedBy: currentAuthenticatedUser.email || 'user',
+        });
+      } catch (err) {
+        console.error('Gagal menyinkronkan metadata ke cloud:', err);
+      }
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatIndonesianDate(isoDateStr) {
+      if (!isoDateStr) return '';
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const monthObj = ALL_MONTH_NAMES[monthIdx];
+      return monthObj ? `${day} ${monthObj.name} ${year}` : isoDateStr;
+    }
+
+    function populateIdentityInputs() {
+      const id = appState.identity;
+      const setVal = (elId, val) => {
+        const el = document.getElementById(elId);
+        if (el) el.value = val || '';
+      };
+      setVal('idSchoolName', id.schoolName);
+      setVal('idTeacherName', id.teacherName);
+      setVal('idTeacherNip', id.teacherNip);
+      setVal('idSubject', id.subject);
+      setVal('idTeacherStatus', id.teacherStatus);
+      setVal('idActiveYear', id.activeYear || '2027');
+      setVal('idAcademicYear', id.academicYear || '2026/2027');
+      setVal('idSemester', id.semester || 'Semester Genap');
+    }
+
+    function handlePeriodConfigChange() {
+      const yearVal = document.getElementById('idActiveYear').value.trim() || '2027';
+      const academicVal = document.getElementById('idAcademicYear').value.trim() || '2026/2027';
+      const semesterVal = document.getElementById('idSemester').value || 'Semester Genap';
+
+      appState.identity.activeYear = yearVal;
+      appState.identity.academicYear = academicVal;
+      appState.identity.semester = semesterVal;
+
+      const periodMonths = getActivePeriodMonths();
+      if (!periodMonths.some((m) => m.key === appState.activeMonthKey) && periodMonths.length > 0) {
+        appState.activeMonthKey = periodMonths[0].key;
+      }
+
+      periodMonths.forEach((m) => {
+        if (!appState.months[m.key]) {
+          appState.months[m.key] = {
+            entries: [],
+            signoff: {
+              place: 'Manado',
+              date: m.defaultSignDate,
+              principalName: DEFAULT_SIGNATORIES.principalName,
+              principalNip: DEFAULT_SIGNATORIES.principalNip,
+              supervisorName: DEFAULT_SIGNATORIES.supervisorName,
+              supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
+              teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
+              teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
+            },
+          };
+        }
+      });
+
+      persistAppState();
+      renderMonthTabs();
+      loadMonthIntoView();
+      pushSharedMetaToCloud();
+      if (currentAuthenticatedUser) startRealtimeListeners();
+    }
+
+    function saveIdentityInfo() {
+      appState.identity.schoolName = document.getElementById('idSchoolName').value.trim() || DEFAULT_IDENTITY.schoolName;
+      appState.identity.teacherName = document.getElementById('idTeacherName').value.trim() || DEFAULT_IDENTITY.teacherName;
+      appState.identity.teacherNip = document.getElementById('idTeacherNip').value.trim();
+      appState.identity.subject = document.getElementById('idSubject').value.trim() || DEFAULT_IDENTITY.subject;
+      appState.identity.teacherStatus = document.getElementById('idTeacherStatus').value || 'ASN';
+      appState.identity.activeYear = document.getElementById('idActiveYear').value.trim() || '2027';
+      appState.identity.academicYear = document.getElementById('idAcademicYear').value.trim() || '2026/2027';
+      appState.identity.semester = document.getElementById('idSemester').value || 'Semester Genap';
+
+      persistAppState();
+      renderMonthTabs();
+      loadMonthIntoView();
+      pushSharedMetaToCloud();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Identitas Tersimpan',
+        text: 'Identitas dokumen berhasil diperbarui dan disinkronkan.',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    }
+
+    function renderMonthTabs() {
+      const container = document.getElementById('monthTabs');
+      if (!container) return;
+
+      const periodMonths = getActivePeriodMonths();
+      const activeYear = appState.identity.activeYear || '2027';
+      const academicYear = appState.identity.academicYear || '2026/2027';
+      const semester = appState.identity.semester || 'Semester Genap';
+
+      const headerBadge = document.getElementById('headerPeriodBadge');
+      const headerTitle = document.getElementById('headerMainTitle');
+      const monthHeading = document.getElementById('monthSectionHeading');
+      if (headerBadge) headerBadge.textContent = `TA ${academicYear} • ${semester}`;
+      if (headerTitle) headerTitle.textContent = `E-Jurnal Mengajar Bulanan Tahun ${activeYear} — ${appState.identity.schoolName}`;
+      if (monthHeading) monthHeading.textContent = `Periode Jurnal Bulanan — ${semester} Tahun ${activeYear}`;
+
+      container.innerHTML = periodMonths
+        .map((m) => {
+          const isActive = m.key === appState.activeMonthKey;
+          const count = (appState.months[m.key]?.entries || []).length;
+          return `
+            <button
+              type="button"
+              onclick="selectMonthTab('${m.key}')"
+              class="px-3.5 py-2.5 rounded-xl border text-left transition flex items-center justify-between ${
+                isActive
+                  ? 'bg-navy-900 text-white border-navy-900 shadow-sm'
+                  : 'bg-slate-50 hover:bg-blue-50/70 text-slate-700 border-slate-200'
+              }"
+            >
+              <div>
+                <p class="text-xs font-bold">${escapeHtml(m.label)}</p>
+                <p class="text-[11px] ${isActive ? 'text-amber-300' : 'text-slate-500'}">${count} entri</p>
+              </div>
+              <span class="w-2 h-2 rounded-full ${count > 0 ? 'bg-emerald-400' : 'bg-slate-300'}"></span>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function selectMonthTab(monthKey) {
+      appState.activeMonthKey = monthKey;
+      cancelEditEntry();
+      persistAppState();
+      renderMonthTabs();
+      loadMonthIntoView();
+      if (currentAuthenticatedUser) startRealtimeListeners();
+    }
+
+    function loadMonthIntoView() {
+      const periodMonths = getActivePeriodMonths();
+      const meta = periodMonths.find((m) => m.key === appState.activeMonthKey) || periodMonths[0] || getActiveMonthMeta();
+      appState.activeMonthKey = meta.key;
+
+      if (!appState.months[meta.key]) {
+        appState.months[meta.key] = {
+          entries: [],
+          signoff: {
+            place: 'Manado',
+            date: meta.defaultSignDate,
+            principalName: DEFAULT_SIGNATORIES.principalName,
+            principalNip: DEFAULT_SIGNATORIES.principalNip,
+            supervisorName: DEFAULT_SIGNATORIES.supervisorName,
+            supervisorNip: DEFAULT_SIGNATORIES.supervisorNip,
+            teacherName: appState.identity.teacherName || DEFAULT_SIGNATORIES.teacherName,
+            teacherNip: appState.identity.teacherNip || DEFAULT_SIGNATORIES.teacherNip,
+          },
+        };
+      }
+
+      const monthData = appState.months[meta.key];
+      const id = appState.identity;
+
+      const setText = (elId, val) => {
+        const el = document.getElementById(elId);
+        if (el) el.textContent = val || '-';
+      };
+
+      setText('activePeriodLabel', meta.label);
+      setText('signoffMonthTitle', meta.label);
+      setText('repSchoolName', id.schoolName);
+      setText('repTeacherName', id.teacherName);
+      setText('repTeacherNip', id.teacherNip || '-');
+      setText('repSubject', id.subject);
+      setText('repTeacherStatus', id.teacherStatus);
+      setText('repMonthYear', meta.upper);
+
+      const s = monthData.signoff || {};
+      document.getElementById('signPlace').value = s.place || 'Manado';
+      document.getElementById('signDate').value = s.date || meta.defaultSignDate;
+      document.getElementById('signPrincipalName').value = s.principalName || DEFAULT_SIGNATORIES.principalName;
+      document.getElementById('signPrincipalNip').value = s.principalNip || '';
+      document.getElementById('signSupervisorName').value = s.supervisorName || DEFAULT_SIGNATORIES.supervisorName;
+      document.getElementById('signSupervisorNip').value = s.supervisorNip || '';
+      document.getElementById('signTeacherName').value = s.teacherName || id.teacherName || DEFAULT_SIGNATORIES.teacherName;
+      document.getElementById('signTeacherNip').value = s.teacherNip || id.teacherNip || '';
+
+      syncSignoffPreview();
+      renderJournalTable();
+      updateMonthlyStats();
+    }
+
+    function syncSignoffPreview() {
+      const place = document.getElementById('signPlace').value.trim() || 'Manado';
+      const dateVal = document.getElementById('signDate').value;
+      const principalName = document.getElementById('signPrincipalName').value.trim() || DEFAULT_SIGNATORIES.principalName;
+      const principalNip = document.getElementById('signPrincipalNip').value.trim();
+      const supervisorName = document.getElementById('signSupervisorName').value.trim() || DEFAULT_SIGNATORIES.supervisorName;
+      const supervisorNip = document.getElementById('signSupervisorNip').value.trim();
+      const teacherName = document.getElementById('signTeacherName').value.trim() || DEFAULT_SIGNATORIES.teacherName;
+      const teacherNip = document.getElementById('signTeacherNip').value.trim();
+
+      document.getElementById('outSignPlace').textContent = place;
+      document.getElementById('outSignDateFormatted').textContent = formatIndonesianDate(dateVal);
+      document.getElementById('outPrincipalName').textContent = principalName;
+      document.getElementById('outPrincipalNip').textContent = principalNip ? `NIP ${principalNip}` : '';
+      document.getElementById('outSupervisorName').textContent = supervisorName;
+      document.getElementById('outSupervisorNip').textContent = supervisorNip ? `NIP ${supervisorNip}` : '';
+      document.getElementById('outTeacherName').textContent = teacherName;
+      document.getElementById('outTeacherNip').textContent = teacherNip ? `NIP ${teacherNip}` : '';
+    }
+
+    function saveSignoffData() {
+      const monthData = getActiveMonthData();
+      monthData.signoff = {
+        place: document.getElementById('signPlace').value.trim() || 'Manado',
+        date: document.getElementById('signDate').value,
+        principalName: document.getElementById('signPrincipalName').value.trim(),
+        principalNip: document.getElementById('signPrincipalNip').value.trim(),
+        supervisorName: document.getElementById('signSupervisorName').value.trim(),
+        supervisorNip: document.getElementById('signSupervisorNip').value.trim(),
+        teacherName: document.getElementById('signTeacherName').value.trim(),
+        teacherNip: document.getElementById('signTeacherNip').value.trim(),
+      };
+      syncSignoffPreview();
+      persistAppState();
+      pushSharedMetaToCloud();
+
+      Swal.fire({
+        icon: 'success',
+        title: 'Pengesahan Disimpan',
+        text: 'Data tempat, tanggal, dan pejabat penandatangan bulan ini telah disimpan.',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    }
+
+    function recalculateStudentAbsence() {
+      const totalVal = parseInt(document.getElementById('studentTotal').value, 10);
+      const activeVal = parseInt(document.getElementById('studentActive').value, 10);
+      const inactiveEl = document.getElementById('studentInactive');
+      if (!isNaN(totalVal) && !isNaN(activeVal) && totalVal >= activeVal) {
+        const diff = totalVal - activeVal;
+        inactiveEl.value = diff === 0 ? '-' : String(diff);
+      }
+    }
+
+    function compressImageDataUrl(file, maxWidth = 1024, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePhotoFileChange(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Format Berkas Tidak Valid',
+          text: 'Silakan unggah berkas gambar (JPG, PNG, WEBP, atau GIF).',
+          confirmButtonColor: '#0f2342',
+        });
+        event.target.value = '';
+        return;
+      }
+
+      if (file.size > MAX_PHOTO_BYTES) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Ukuran Foto Melebihi 10 MB',
+          text: `Ukuran file Anda ${(file.size / (1024 * 1024)).toFixed(2)} MB. Maksimal yang diizinkan adalah 10 MB.`,
+          confirmButtonColor: '#0f2342',
+        });
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        const optimizedDataUrl = await compressImageDataUrl(file, 1024, 0.78);
+        pendingPhotoData = {
+          name: file.name,
+          size: file.size,
+          dataUrl: optimizedDataUrl,
+        };
+        showPhotoPreview(pendingPhotoData);
+      } catch (err) {
+        console.error('Gagal memproses foto:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Memproses Foto',
+          text: 'Terjadi kesalahan saat membaca file gambar.',
+          confirmButtonColor: '#0f2342',
+        });
+      }
+    }
+
+    function showPhotoPreview(photoObj) {
+      const container = document.getElementById('photoPreviewContainer');
+      const img = document.getElementById('photoPreviewImg');
+      const nameEl = document.getElementById('photoPreviewName');
+      const metaEl = document.getElementById('photoPreviewMeta');
+      if (!container || !photoObj) return;
+
+      img.src = photoObj.dataUrl;
+      nameEl.textContent = photoObj.name || 'dokumentasi.jpg';
+      const mbSize = ((photoObj.size || 0) / (1024 * 1024)).toFixed(2);
+      metaEl.textContent = `Ukuran asli: ${mbSize} MB • Teroptimasi siap cetak & sinkronisasi`;
+      container.classList.remove('hidden');
+    }
+
+    function clearPhotoSelection() {
+      pendingPhotoData = null;
+      const input = document.getElementById('entryPhotoInput');
+      const container = document.getElementById('photoPreviewContainer');
+      if (input) input.value = '';
+      if (container) container.classList.add('hidden');
+    }
+
+    async function handleJournalSubmit(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('editEntryId').value.trim();
+      const dateText = document.getElementById('entryDateText').value.trim();
+      const activity = document.getElementById('entryActivity').value.trim();
+      const className = document.getElementById('entryClass').value.trim();
+      const mapelJp = document.getElementById('entryMapelJp').value.trim();
+      const totalRaw = document.getElementById('studentTotal').value.trim();
+      const activeRaw = document.getElementById('studentActive').value.trim();
+      const inactiveRaw = document.getElementById('studentInactive').value.trim();
+      const problem = document.getElementById('entryProblem').value.trim();
+      const notes = document.getElementById('entryNotes').value.trim();
+
+      if (!dateText || !activity) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Data Wajib Belum Diisi',
+          text: 'Kolom Hari/Tanggal dan KD/Materi/Kegiatan wajib diisi.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      const monthData = getActiveMonthData();
+      const existingEntry = editId ? monthData.entries.find((e) => e.id === editId) : null;
+
+      if (!pendingPhotoData && !existingEntry?.photoDataUrl) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Foto Dokumentasi Wajib Diunggah',
+          text: 'Setiap baris jurnal wajib menyertakan 1 foto dokumentasi (maksimal 10 MB).',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+
+      const photoToUse = pendingPhotoData || {
+        name: existingEntry.photoName,
+        size: existingEntry.photoSize,
+        dataUrl: existingEntry.photoDataUrl,
+      };
+
+      const entryObj = {
+        id: editId || `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        dateText,
+        activity,
+        className,
+        mapelJp,
+        studentTotal: totalRaw === '' ? '' : Number(totalRaw),
+        studentActive: activeRaw === '' ? '' : Number(activeRaw),
+        studentInactive: inactiveRaw,
+        problem,
+        notes,
+        photoName: photoToUse.name,
+        photoSize: photoToUse.size,
+        photoDataUrl: photoToUse.dataUrl,
+        createdAt: existingEntry?.createdAt || Date.now(),
+        updatedAt: Date.now(),
+      };
+
+      if (editId) {
+        const idx = monthData.entries.findIndex((e) => e.id === editId);
+        if (idx !== -1) monthData.entries[idx] = entryObj;
+      } else {
+        monthData.entries.push(entryObj);
+      }
+
+      persistAppState();
+      renderMonthTabs();
+      renderJournalTable();
+      updateMonthlyStats();
+      resetJournalFormFields();
+
+      if (window.FirebaseCloudBridge && currentAuthenticatedUser) {
+        try {
+          await window.FirebaseCloudBridge.saveJournalEntry(firebaseConfigState, appState.activeMonthKey, entryObj);
+        } catch (err) {
+          console.error('Gagal menyimpan entri ke Firestore:', err);
+        }
+      }
+
+      Swal.fire({
+        icon: 'success',
+        title: editId ? 'Entri Jurnal Diperbarui' : 'Entri Jurnal Ditambahkan',
+        text: 'Data dan dokumentasi telah tersimpan serta disinkronkan.',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    }
+
+    function editJournalEntry(entryId) {
+      const monthData = getActiveMonthData();
+      const entry = monthData.entries.find((e) => e.id === entryId);
+      if (!entry) return;
+
+      document.getElementById('editEntryId').value = entry.id;
+      document.getElementById('entryDateText').value = entry.dateText || '';
+      document.getElementById('entryActivity').value = entry.activity || '';
+      document.getElementById('entryClass').value = entry.className || '';
+      document.getElementById('entryMapelJp').value = entry.mapelJp || '';
+      document.getElementById('studentTotal').value = entry.studentTotal ?? '';
+      document.getElementById('studentActive').value = entry.studentActive ?? '';
+      document.getElementById('studentInactive').value = entry.studentInactive || '';
+      document.getElementById('entryProblem').value = entry.problem || '';
+      document.getElementById('entryNotes').value = entry.notes || '';
+
+      pendingPhotoData = entry.photoDataUrl
+        ? { name: entry.photoName, size: entry.photoSize, dataUrl: entry.photoDataUrl }
+        : null;
+      if (pendingPhotoData) showPhotoPreview(pendingPhotoData);
+
+      document.getElementById('entryFormTitle').textContent = '2. Edit Baris Jurnal Mengajar';
+      document.getElementById('submitBtnText').textContent = 'Simpan Perubahan Jurnal';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      document.getElementById('journalForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditEntry() {
+      resetJournalFormFields();
+    }
+
+    function resetJournalFormFields() {
+      const form = document.getElementById('journalForm');
+      if (form) form.reset();
+      document.getElementById('editEntryId').value = '';
+      document.getElementById('entryFormTitle').textContent = '2. Input Baris Jurnal Mengajar Bulanan';
+      document.getElementById('submitBtnText').textContent = 'Tambah ke Jurnal Bulan Ini';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+      clearPhotoSelection();
+    }
+
+    function deleteJournalEntry(entryId) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Hapus Baris Jurnal?',
+        text: 'Data kegiatan beserta dokumentasi fotonya pada baris ini akan dihapus.',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#be123c',
+      }).then(async (result) => {
+        if (!result.isConfirmed) return;
+        const monthData = getActiveMonthData();
+        monthData.entries = monthData.entries.filter((e) => e.id !== entryId);
+        persistAppState();
+        renderMonthTabs();
+        renderJournalTable();
+        updateMonthlyStats();
+
+        if (window.FirebaseCloudBridge && currentAuthenticatedUser) {
+          try {
+            await window.FirebaseCloudBridge.deleteJournalEntry(firebaseConfigState, appState.activeMonthKey, entryId);
+          } catch (err) {
+            console.error('Gagal menghapus entri dari Firestore:', err);
+          }
+        }
+      });
+    }
+
+    function renderJournalTable() {
+      const tbody = document.getElementById('journalTableBody');
+      if (!tbody) return;
+      const entries = getActiveMonthData().entries || [];
+
+      if (entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="12" class="text-center py-8 text-slate-500">
+              Belum ada entri jurnal untuk bulan ini. Silakan tambahkan kegiatan pembelajaran melalui formulir di atas.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = entries
+        .map((item, idx) => {
+          const totalDisplay = item.studentTotal !== '' && item.studentTotal !== null && item.studentTotal !== undefined ? item.studentTotal : '';
+          const activeDisplay = item.studentActive !== '' && item.studentActive !== null && item.studentActive !== undefined ? item.studentActive : '';
+          const inactiveDisplay = item.studentInactive || '';
+
+          return `
+            <tr>
+              <td class="text-center font-semibold">${idx + 1}</td>
+              <td class="whitespace-nowrap">${escapeHtml(item.dateText)}</td>
+              <td class="font-medium text-slate-900">${escapeHtml(item.activity)}</td>
+              <td class="text-center">${escapeHtml(item.className)}</td>
+              <td class="text-center">${escapeHtml(item.mapelJp)}</td>
+              <td class="text-center">${escapeHtml(String(totalDisplay))}</td>
+              <td class="text-center">${escapeHtml(String(activeDisplay))}</td>
+              <td class="text-center">${escapeHtml(String(inactiveDisplay))}</td>
+              <td>${escapeHtml(item.problem)}</td>
+              <td class="text-center">
+                ${
+                  item.photoDataUrl
+                    ? `<img
+                        src="${item.photoDataUrl}"
+                        alt="Dokumentasi ${idx + 1}"
+                        onclick="openPhotoLightbox('${item.id}')"
+                        class="journal-thumb w-24 h-16 object-cover rounded border border-slate-300 mx-auto cursor-pointer hover:opacity-90 transition"
+                        title="Klik untuk memperbesar foto"
+                      />`
+                    : '<span class="text-slate-400">-</span>'
+                }
+              </td>
+              <td>${escapeHtml(item.notes)}</td>
+              <td class="text-center no-print whitespace-nowrap">
+                <div class="inline-flex items-center justify-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="editJournalEntry('${item.id}')"
+                    class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 transition"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteJournalEntry('${item.id}')"
+                    class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function updateMonthlyStats() {
+      const entries = getActiveMonthData().entries || [];
+      let totalJp = 0;
+      let sumTotal = 0;
+      let sumActive = 0;
+      let photoCount = 0;
+
+      entries.forEach((e) => {
+        const jpMatch = String(e.mapelJp || '').match(/(\d+)\s*JP/i);
+        if (jpMatch) totalJp += parseInt(jpMatch[1], 10);
+
+        const t = Number(e.studentTotal);
+        const a = Number(e.studentActive);
+        if (!isNaN(t) && t > 0 && !isNaN(a)) {
+          sumTotal += t;
+          sumActive += a;
+        }
+        if (e.photoDataUrl) photoCount += 1;
+      });
+
+      const avgPct = sumTotal > 0 ? Math.round((sumActive / sumTotal) * 100) : 0;
+
+      document.getElementById('statTotalEntries').textContent = String(entries.length);
+      document.getElementById('statTotalJp').textContent = `${totalJp} JP`;
+      document.getElementById('statAvgAttendance').textContent = `${avgPct}%`;
+      document.getElementById('statPhotoCount').textContent = `${photoCount} / ${entries.length}`;
+    }
+
+    function openPhotoLightbox(entryId) {
+      const entry = (getActiveMonthData().entries || []).find((e) => e.id === entryId);
+      if (!entry || !entry.photoDataUrl) return;
+      document.getElementById('lightboxTitle').textContent = entry.activity || 'Dokumentasi Pembelajaran';
+      document.getElementById('lightboxSubtitle').textContent = `${entry.dateText || ''} ${entry.className ? '• Kelas ' + entry.className : ''}`;
+      document.getElementById('lightboxImg').src = entry.photoDataUrl;
+      document.getElementById('photoLightbox').classList.remove('hidden');
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photoLightbox').classList.add('hidden');
+    }
+
+    function openPhotoModalGuide() {
+      Swal.fire({
+        icon: 'info',
+        title: 'Ketentuan Administrasi E-Jurnal TU',
+        html: `
+          <div class="text-left text-xs sm:text-sm space-y-2 text-slate-700">
+            <p>1. Laporan dibuat rutin setiap bulan pada <b>Tahun Ajaran ${escapeHtml(appState.identity.academicYear)} (${escapeHtml(appState.identity.semester)})</b>.</p>
+            <p>2. Setiap baris kegiatan wajib melampirkan <b>1 foto dokumentasi</b> dengan ukuran maksimal <b>10 MB</b>.</p>
+            <p>3. Sebelum mencetak PDF/kertas, lengkapi blok pengesahan akhir bulan (Tempat, Tanggal, Kepala Sekolah, Guru Mapel, dan Koordinator Pengawas).</p>
+          </div>
+        `,
+        confirmButtonColor: '#0f2342',
+      });
+    }
+
+    function exportMonthJson() {
+      const meta = getActiveMonthMeta();
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        identity: appState.identity,
+        month: meta,
+        data: getActiveMonthData(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `E-Jurnal_${meta.key}_${(appState.identity.teacherName || 'Guru').replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetActiveMonthData() {
+      const meta = getActiveMonthMeta();
+      Swal.fire({
+        icon: 'warning',
+        title: `Reset Jurnal ${meta.label}?`,
+        text: 'Seluruh entri kegiatan pada bulan aktif ini akan dikosongkan.',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Kosongkan',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#be123c',
+      }).then(async (res) => {
+        if (!res.isConfirmed) return;
+        const existingIds = (getActiveMonthData().entries || []).map((e) => e.id);
+        appState.months[meta.key].entries = [];
+        persistAppState();
+        renderMonthTabs();
+        renderJournalTable();
+        updateMonthlyStats();
+
+        if (window.FirebaseCloudBridge && currentAuthenticatedUser) {
+          try {
+            await window.FirebaseCloudBridge.replaceMonthEntries(firebaseConfigState, meta.key, [], existingIds);
+          } catch (err) {
+            console.error('Gagal mengosongkan bulan di cloud:', err);
+          }
+        }
+      });
+    }
+
+    function handlePrintReport() {
+      saveSignoffData();
+      setTimeout(() => window.print(), 250);
+    }
+
+    async function backupActiveMonthToCloud() {
+      if (!window.FirebaseCloudBridge || !currentAuthenticatedUser) return;
+      const meta = getActiveMonthMeta();
+      const payload = {
+        updatedAt: Date.now(),
+        identity: appState.identity,
+        monthData: getActiveMonthData(),
+      };
+      const sizeBytes = new Blob([JSON.stringify(payload)]).size;
+      if (sizeBytes > FIRESTORE_SAFE_DOC_BYTES) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Ukuran Paket Mendekati Batas Firestore',
+          text: 'Data bulanan tetap tersinkron otomatis per entri secara real-time.',
+          confirmButtonColor: '#0f2342',
+        });
+        return;
+      }
+      await window.FirebaseCloudBridge.saveMonthBackup(firebaseConfigState, `backup_${meta.key}`, payload);
+      Swal.fire({ icon: 'success', title: 'Backup Bulan Berhasil', timer: 1400, showConfirmButton: false });
+    }
+
+    async function restoreActiveMonthFromCloud() {
+      if (!window.FirebaseCloudBridge || !currentAuthenticatedUser) return;
+      const meta = getActiveMonthMeta();
+      const data = await window.FirebaseCloudBridge.loadMonthBackup(firebaseConfigState, `backup_${meta.key}`);
+      if (!data || !data.monthData) {
+        Swal.fire({ icon: 'info', title: 'Data Backup Tidak Ditemukan', confirmButtonColor: '#0f2342' });
+        return;
+      }
+      const oldIds = (getActiveMonthData().entries || []).map((e) => e.id);
+      appState.months[meta.key] = data.monthData;
+      persistAppState();
+      await window.FirebaseCloudBridge.replaceMonthEntries(firebaseConfigState, meta.key, data.monthData.entries || [], oldIds);
+      loadMonthIntoView();
+      renderMonthTabs();
+      Swal.fire({ icon: 'success', title: 'Restore Bulan Berhasil', timer: 1400, showConfirmButton: false });
+    }
+
+    async function backupAllSemesterToCloud() {
+      await pushSharedMetaToCloud();
+      Swal.fire({
+        icon: 'success',
+        title: 'Sinkronisasi Semester Selesai',
+        text: 'Seluruh identitas dan pengesahan telah dicadangkan ke Cloud.',
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    }
+
+    async function restoreAllSemesterFromCloud() {
+      if (currentAuthenticatedUser) await startRealtimeListeners();
+      Swal.fire({
+        icon: 'success',
+        title: 'Sinkronisasi Ulang Aktif',
+        text: 'Data terbaru dari Cloud Firestore telah dimuat.',
+        timer: 1400,
+        showConfirmButton: false,
+      });
+    }
+
+    function getSman4ManadoLogoDataUrl() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+          <circle cx="120" cy="120" r="114" fill="#ffffff" stroke="#0f172a" stroke-width="5"/>
+          <circle cx="120" cy="120" r="82" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+          <path d="M52 115 L120 58 L188 115 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2.5"/>
+          <path d="M52 115 H188 L175 162 Q120 182 65 162 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+          <polygon points="113,86 127,86 124,62 116,62" fill="#d97706" stroke="#0f172a" stroke-width="1.5"/>
+          <path d="M120 34 C110 46 112 58 120 62 C128 58 130 46 120 34 Z" fill="#f59e0b"/>
+          <circle cx="120" cy="112" r="24" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+          <rect x="118" y="106" width="4" height="28" fill="#78350f"/>
+          <path d="M120 106 Q106 98 99 108 M120 106 Q134 98 141 108 M120 105 Q108 92 103 97 M120 105 Q132 92 137 97" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="96" y="143" width="48" height="16" rx="2" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+          <line x1="120" y1="143" x2="120" y2="159" stroke="#0f172a" stroke-width="2"/>
+          <text x="120" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="bold" fill="#0f172a">DINAS PENDIDIKAN SULUT</text>
+          <text x="120" y="220" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">SMA NEGERI 4 MANADO</text>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
     function applySchoolLogoBranding() {
       const logoUrl = getSman4ManadoLogoDataUrl();
       const headerLogoEl = document.getElementById('headerSchoolLogo');
